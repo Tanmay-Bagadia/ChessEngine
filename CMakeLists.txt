@@ -34,8 +34,12 @@ set(SOURCES
     engine_src/uci.cpp
     engine_src/main.cpp
     engine_src/zobrist.cpp
+    engine_src/nnue.cpp
 )
 
+find_package(Threads REQUIRED)
+
 add_executable(engine ${SOURCES})
+target_link_libraries(engine PRIVATE Threads::Threads)
 
 target_include_directories(engine PRIVATE engine_src)
