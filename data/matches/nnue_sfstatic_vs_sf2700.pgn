@@ -1,0 +1,66 @@
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "1"]
+[White "NNUE-SFstatic"]
+[Black "SF19-2700"]
+[Result "1/2-1/2"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. Nc3 a6 6. Nd5 Nxd5 7. Bxd5 d6 8. Ng5 Qf6 9. f4 h6 10. Nxf7 Rf8 11. f5 Ne7 12. Nxh6 gxh6 13. Qh5+ Kd7 14. Rf1 Nxd5 15. exd5 Rh8 16. Bd2 c6 17. d4 Bxd4 18. dxc6+ bxc6 19. O-O-O a5 20. c3 Bc5 21. b4 axb4 22. cxb4 e4 23. Kb1 Ba6 24. a3 Bd3+ 25. Ka2 Bc4+ 26. Kb1 Bd3+ 27. Ka2 Bc4+ 28. Kb1 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "2"]
+[White "SF19-2700"]
+[Black "NNUE-SFstatic"]
+[Result "1/2-1/2"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 b5 6. Bf1 Nd4 7. c3 h6 8. cxd4 hxg5 9. Bxb5+ Bd7 10. dxe5 Bxb5 11. Nc3 Nxd5 12. Nxb5 Qd7 13. Qa4 Rh4 14. Qa6 Re4+ 15. Kd1 Rb8 16. a4 Qg4+ 17. f3 Qxg2 18. Qc6+ Ke7 19. Qxd5 Qxh1+ 20. Kc2 Qxf3 21. b3 Rc8 22. Ba3+ Ke8 23. Qc6+ Kd8 24. Re1 Re3 25. Qxf3 Rxf3 26. Bxf8 a6 27. Nc3 Kd7 28. Bxg7 Rh3 29. e6+ fxe6 30. Bf6 g4 31. Re4 Rf8 32. Be5 Rh5 33. Bg3 Rg5 34. Nb1 Rf1 35. Na3 Ra1 36. Bf4 Rf5 37. Kb2 Rf1 38. Be5 Kc6 39. Nc4 Rg5 40. Ne3 Rh1 41. Nxg4 Kb7 42. Ka2 Rg1 43. h3 Rh5 44. Bd4 Rg2 45. Bf2 Rxh3 46. Ka3 a5 47. Rc4 Rh1 48. Ka2 Kb8 49. Be3 Re1 50. Rf4 Kb7 51. Re4 Rgg1 52. Bxg1 Rxe4 53. Ne3 Kc6 54. Bh2 Rh4 55. Be5 Re4 56. Ba1 Kd7 57. Bb2 Rf4 58. Be5 Re4 59. Bc3 e5 60. Nc4 Re1 61. Bxe5 Kc8 62. Bd4 Re4 63. Be5 Re1 64. d4 Rg1 65. Nxa5 Kb8 66. Bf4 Rd1 67. Be3 Ka7 68. Bg5 Ka6 69. Nc6 Kb6 70. Nb4 Ka5 71. Be7 Kb6 72. Nd5+ Kb7 73. Bc5 Kc6 74. Ne7+ Kb7 75. Ka3 Rg1 76. a5 Ra1+ 77. Kb2 Rxa5 78. Nd5 Ra6 79. b4 Ra8 80. Ne7 c6 81. Kc2 Kc7 82. d5 cxd5 83. Kb3 Rd8 84. Kc3 Kb7 85. b5 Kc7 86. Nc6 Ra8 87. Kd4 Ra1 88. Nb4 Rd1+ 89. Nd3 Kb7 90. b6 Kc6 91. Ke3 Rh1 92. Ke2 Rh2+ 93. Ke1 Rh4 94. Kd2 Re4 95. Bf2 d4 96. Nb2 Kxb6 97. Nc4+ Kc5 98. Nb2 Kd5 99. Nd1 Rf4 100. Be1 Rf3 101. Nf2 Kc4 102. Ng4 Kb3 103. Nf2 Kc4 104. Ng4 Rf5 105. Ke2 Rg5 106. Kf3 Kb3 107. Bh4 Ra5 108. Ke4 d3 109. Kxd3 Ra4 110. Nf2 Rxh4 111. Kd2 Kc4 112. Ke2 Rh7 113. Ke1 Re7+ 114. Kf1 Kd4 115. Nd1 Kd3 116. Kg2 Ra7 117. Nb2+ Ke2 118. Nc4 Rg7+ 119. Kh2 Kf2 120. Kh3 Kf3 121. Ne5+ Kf4 122. Nd3+ Ke4 123. Ne1 Rg1 124. Ng2 Kf3 125. Nh4+ Ke3 126. Kh2 Kf2 127. Nf5 Rg5 128. Nh4 Rg3 129. Nf5 Rd3 130. Nh4 Rg3 131. Nf5 Rd3 132. Nh4 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "3"]
+[White "NNUE-SFstatic"]
+[Black "SF19-2700"]
+[Result "1/2-1/2"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3 h6 7. Be3 Bd7 8. Rb1 e6 9. f4 Be7 10. g4 Nc6 11. Bg2 Nxd4 12. Qxd4 Rc8 13. Qa7 Qc7 14. Bb6 Qb8 15. Qxb8 Rxb8 16. e5 dxe5 17. fxe5 Nh7 18. Rh2 Nf8 19. Ne4 Rc8 20. Bf3 Nh7 21. Rd1 Bc6 22. Nd6+ Bxd6 23. Bxc6+ Rxc6 24. Rxd6 Rxd6 25. exd6 Ng5 26. Rf2 f6 27. h4 Nf7 28. Rd2 Ne5 29. Rd1 Kd7 30. h5 Rc8 31. Bc7 Rg8 32. Ke2 g5 33. a4 f5 34. gxf5 exf5 35. b3 f4 36. Kf2 g4 37. a5 Rf8 38. c4 Rf7 39. c5 Rf8 40. Rg1 Rf6 41. b4 Rf8 42. Kf1 Rf5 43. Rh1 Nf3 44. Bb6 Rd5 45. c6+ bxc6 46. Bf2 Rd2 47. Kg2 Ke6 48. Ra1 Ne5 49. Ra3 Kxd6 50. Kg1 Nf3+ 51. Kf1 Rd1+ 52. Ke2 Rd5 53. Rd3 Ke6 54. Rxd5 Kxd5 55. Bb6 Ke4 56. Kf1 g3 57. Bc7 Nh2+ 58. Kg2 Ng4 59. Bd6 Nh2 60. Kh1 Ng4 61. Kg2 Nf6 62. Kh3 Kf3 63. Bc5 Ng4 64. Bg1 Nf2+ 65. Kh4 Ng4 66. Kh3 Ne5 67. Kh4 Nd3 68. b5 cxb5 69. Kh3 Nf2+ 70. Kh4 Ng4 71. Kh3 Nf2+ 72. Kh4 Nd1 73. Kh3 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "4"]
+[White "SF19-2700"]
+[Black "NNUE-SFstatic"]
+[Result "1-0"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Qe2 h6 7. f3 e5 8. Nb3 Be6 9. h4 Nc6 10. Bd2 d5 11. exd5 Nxd5 12. Nxd5 Qxd5 13. Qd3 Nb4 14. Qxd5 Nxd5 15. O-O-O Rc8 16. Kb1 g6 17. h5 b5 18. Bd3 Ke7 19. Rhe1 Kf6 20. Be4 Nb6 21. Bb7 Rb8 22. Na5 b4 23. hxg6 fxg6 24. f4 Bc5 25. Bf3 exf4 26. Bxf4 Rbe8 27. Be5+ Kf7 28. Bxh8 Rxh8 29. g4 h5 30. gxh5 gxh5 31. Nc6 Kf6 32. Nd4 Bc4 33. Ka1 h4 34. Re4 Bd6 35. Be2 Bxe2 36. Rxe2 Nc8 37. Rf1+ Kg6 38. Re6+ Kh5 39. c3 Rf8 40. Rg1 h3 41. Re3 Kh4 42. Re4+ Kh5 43. Ne6 Bg3 44. Nxf8 h2 45. Rh1 bxc3 46. Re6 c2 47. Rc6 Kg4 48. Rxc8 c1=Q+ 49. Rhxc1 a5 50. Ne6 a4 51. Kb1 Kf3 52. Rh8 Kf2 53. Rh5 Kg2 54. a3 Bf2 55. Rh8 Kg3 56. Nc7 Bd4 57. Rg8+ Kf3 58. Rh1 Be5 59. Ne6 Kf2 60. Nc5 Kf3 61. Nxa4 Bg3 62. Rc1 Be5 63. Nc5 Bf4 64. Rc3+ Ke2 65. Rh3 Kf1 66. a4 Bc7 67. b4 Bd6 68. a5 Ke2 69. Na6 Ke1 70. Nc5 Ke2 71. Nd3 Bc7 72. Rg2+ Kf1 73. Rf2+ Kg1 74. Re3 h1=Q 75. Re1# 1-0
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "5"]
+[White "NNUE-SFstatic"]
+[Black "SF19-2700"]
+[Result "1/2-1/2"]
+[Opening "Queen's Gambit"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 c5 5. cxd5 Nxd5 6. dxc5 Bxc5 7. Na4 Qa5+ 8. Bd2 Bb4 9. e4 Bxd2+ 10. Qxd2 Nb4 11. Nc3 O-O 12. Bc4 Qc7 13. Be2 Rd8 14. Qc1 a6 15. O-O N4c6 16. a3 h6 17. h4 b5 18. h5 Nd7 19. Qe3 Bb7 20. Rfd1 Na5 21. b4 Nc6 22. Rac1 Nf6 23. g3 Ng4 24. Qf4 Qxf4 25. gxf4 Nf6 26. Ne5 Nd4 27. Kf1 Rd6 28. Nxf7 Kxf7 29. Nxb5 Nxb5 30. Rxd6 Nxd6 31. e5 Nfe8 32. exd6 Rd8 33. Rc5 Kf6 34. Rc3 Rxd6 35. b5 Ke7 36. Re3 Kd8 37. a4 axb5 38. axb5 Bd5 39. Bd3 Rb6 40. Ke1 Rb7 41. Re2 Nf6 42. Rb2 Ke7 43. f5 e5 44. Re2 Kd6 45. Rd2 Ra7 46. Bc4 Rd7 47. Bxd5 Nxd5 48. Rb2 Rb7 49. Ke2 Nf6 50. Kf1 e4 51. Rb1 Rb6 52. Ke2 Ke5 53. Rb3 Nxh5 54. f3 Nf4+ 55. Kf2 Nh5 56. fxe4 Kxe4 57. Ke1 Nf6 58. Ke2 Kf4 59. Kd3 Kg5 60. Kc4 Kxf5 61. Rf3+ Ke5 62. Re3+ Ne4 63. Kd3 Rxb5 64. Rxe4+ Kf5 65. Re8 Re5 66. Rc8 g6 67. Rh8 Kg5 68. Rc8 Kf5 69. Rh8 Kg5 70. Rc8 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "6"]
+[White "SF19-2700"]
+[Black "NNUE-SFstatic"]
+[Result "1-0"]
+[Opening "Queen's Gambit"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. e3 Nbd7 5. cxd5 exd5 6. Bd2 a6 7. Nf3 Bd6 8. Bd3 Rf8 9. O-O h6 10. Re1 Nb6 11. Rc1 Be6 12. e4 dxe4 13. Nxe4 Nbd5 14. Qb3 b5 15. Nxf6+ Nxf6 16. d5 Nxd5 17. Be4 Ne7 18. Bxa8 Qxa8 19. Qe3 c5 20. Bc3 Rg8 21. Rcd1 Nd5 22. Qe4 Kd7 23. Be5 Bc7 24. a4 Ba5 25. Re2 Ke8 26. Bd6 Nc7 27. Qh7 Kd7 28. Bf8+ Nd5 29. Rxe6 Rxf8 30. Re4 Kd6 31. Qf5 c4 32. Re5 Kc7 33. Rexd5 Bb4 34. Ne5 Kb6 35. axb5 Rc8 36. h4 axb5 37. Nxc4+ Ka6 38. Qd7 Rxc4 39. Ra1+ Ba3 40. Rxa3+ Ra4 41. Qd6+ Ka7 42. Qc7+ Ka6 43. Rd6+ Qc6 44. Rxc6# 1-0
+

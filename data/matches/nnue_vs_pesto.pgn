@@ -1,0 +1,44 @@
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "1"]
+[White "NNUE-v3-Refined"]
+[Black "PeSTO"]
+[Result "0-1"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Na5 5. Nxe5 Nxc4 6. Nxc4 d5 7. exd5 Qe7+ 8. Qe2 Nxd5 9. Bd2 b5 10. Ne3 Bb7 11. O-O Rd8 12. Nc3 Nxe3 13. Qxe3 b4 14. Qxa7 bxc3 15. Rfe1 cxd2 16. Rxe7+ Bxe7 17. Qxb7 O-O 18. Qxc7 Bf6 19. Qa5 Bxb2 20. Rd1 Bc1 21. Kf1 Ra8 22. Qd5 Rfd8 23. Qe4 Rxa2 24. Qc6 h6 25. Kg1 Raa8 26. Qb7 Ra1 27. h3 Bb2 28. Qf3 Re8 29. Kh2 Rxd1 30. Qxd1 Bc3 31. Qg4 h5 32. Qxh5 Re1 33. Qg4 Be5+ 34. f4 Bd6 35. Qc8+ Bf8 36. Qg4 d1=Q 37. Qxd1 Rxd1 38. Kg3 Rd2 39. Kf3 Rxc2 40. g3 f5 41. g4 Rh2 42. gxf5 Rxh3+ 43. Ke4 Kf7 44. f6 Kxf6 45. d4 Rh4 46. Kd3 Rxf4 47. Kc3 g5 48. Kd2 g4 49. Ke3 Kf5 50. Kd3 g3 51. Kc4 g2 52. Kb3 g1=Q 53. Kc4 Rxd4+ 54. Kb3 Qe3+ 55. Ka2 Rd2+ 56. Ka1 Qe1# 0-1
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "2"]
+[White "PeSTO"]
+[Black "NNUE-v3-Refined"]
+[Result "1-0"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. a3 Nf6 5. b4 Bb6 6. Nc3 Nxe4 7. Nxe4 d5 8. Bd3 dxe4 9. Bxe4 Nd4 10. O-O f5 11. Bd3 e4 12. Nxd4 Bxd4 13. Bb5+ c6 14. c3 cxb5 15. cxd4 Qxd4 16. Qb3 Qd6 17. Bb2 Be6 18. Qc3 Rg8 19. Qh3 O-O-O 20. Rac1+ Kb8 21. Rfd1 b6 22. Qxh7 g6 23. h3 f4 24. Re1 Rd7 25. Qh6 Bd5 26. d3 Re7 27. dxe4 Rxe4 28. f3 Re6 29. Qg5 Rge8 30. Red1 Re5 31. Bxe5 Rxe5 32. Qg4 Rf5 33. Re1 Kb7 34. Qh4 Rf6 35. Rcd1 Rf7 36. Re8 Qc6 37. Qd8 Rd7 38. Qg5 Ka6 39. Ree1 Kb7 40. Qxf4 a5 41. Re8 Ka6 42. Qg5 a4 43. Rd8 Be6 44. Qxg6 Rxd8 45. Rxd8 Qc1+ 46. Kf2 Qb2+ 47. Kg3 Qe5+ 48. Kh4 Bc4 49. Ra8+ Kb7 50. Re8 Qf4+ 51. Qg4 Qf6+ 52. Kg3 Kc6 53. Qc8+ Kd5 54. Rd8+ Ke5 55. Qc7+ Kf5 56. Rf8 Qxf8 57. Qf4+ Kg6 58. Qxf8 Bf1 59. Qb8 Kf5 60. h4 Ke6 61. Qxb6+ Ke5 62. h5 Kd5 63. h6 Bd3 64. Qc5+ Ke6 65. Qe3+ Kf7 66. Qxd3 Kf6 67. h7 Ke6 68. h8=Q Ke7 69. Qdd8+ Ke6 70. Qhf6# 1-0
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "3"]
+[White "NNUE-v3-Refined"]
+[Black "PeSTO"]
+[Result "1/2-1/2"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bb5 Qc7 7. Nd5 Nxd5 8. exd5 a6 9. Bxc6+ bxc6 10. Nxc6 Bb7 11. O-O Bxc6 12. dxc6 Qxc6 13. Bg5 Qb5 14. h4 h6 15. c4 Qxc4 16. b3 Qe4 17. Re1 Qb7 18. Bf4 e5 19. Qg4 h5 20. Qg3 Rc8 21. Rad1 Rc5 22. Be3 Rc2 23. Bg5 Rc8 24. Qh3 Rc5 25. Qd3 Qc8 26. Rc1 f6 27. Be3 Rxc1 28. Rxc1 Qb7 29. Qf5 Kf7 30. Rc8 d5 31. Qc2 Ke6 32. Rc7 Qb5 33. a4 Qe8 34. Bb6 Bd6 35. Rxg7 Rg8 36. Ra7 f5 37. Qe2 Qg6 38. f3 Qg3 39. Rxa6 e4 40. Kf1 Qxh4 41. Qf2 Qh1+ 42. Qg1 Qxg1+ 43. Bxg1 exf3 44. gxf3 Rc8 45. b4 Rc1+ 46. Kg2 Rc2+ 47. Kf1 Rc1+ 48. Kg2 Rc2+ 49. Kf1 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "4"]
+[White "PeSTO"]
+[Black "NNUE-v3-Refined"]
+[Result "1/2-1/2"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bb5 Bd7 7. Nxc6 bxc6 8. Bc4 e6 9. Bb3 Be7 10. Qf3 Qc7 11. Qg3 Nh5 12. Qg4 Nf6 13. Qe2 h5 14. Bg5 h4 15. O-O h3 16. g3 O-O 17. a4 Rab8 18. Rad1 Rb7 19. Rfe1 e5 20. f3 Rfb8 21. Qd2 Be6 22. Bxe6 fxe6 23. b3 d5 24. Qd3 d4 25. Na2 Nh7 26. Bd2 Bg5 27. Nc1 Qf7 28. Rf1 Qh5 29. Qe2 Bxd2 30. Rxd2 Rf8 31. Nd3 a6 32. g4 Qg5 33. Nc5 Re7 34. a5 Qe3+ 35. Qxe3 dxe3 36. Re2 Ng5 37. Rxe3 Ref7 38. Nxa6 Nxf3+ 39. Kh1 Rf4 40. Nb4 Ng5 41. Rg1 Nf3 42. Rf1 Ng5 43. Rg1 Nf3 1/2-1/2
+

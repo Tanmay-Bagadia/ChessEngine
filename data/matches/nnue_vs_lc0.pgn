@@ -1,0 +1,44 @@
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "1"]
+[White "NNUE-v3"]
+[Black "Lc0-Metal"]
+[Result "0-1"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. Nc3 d6 6. Na4 Bb6 7. Nxb6 axb6 8. a4 O-O 9. h3 Be6 10. Bxe6 fxe6 11. Bd2 d5 12. O-O dxe4 13. Ng5 Qd5 14. Ra3 exd3 15. Rxd3 Nd4 16. c3 Qc4 17. Bf4 Nc6 18. Bg3 e4 19. Rd2 e5 20. b3 Qxc3 21. Ne6 Rf7 22. Re1 h6 23. Re3 Qb4 24. Nd8 Re7 25. Nxc6 bxc6 26. Qc2 Re6 27. Rc3 c5 28. Rd1 Rae8 29. Rc4 Qa5 30. Bh4 g5 31. Bg3 Rd6 32. b4 cxb4 33. Rc6 Rxc6 34. Qxc6 Kf7 35. Qxc7+ Re7 36. Qc8 Qc5 37. Qxc5 bxc5 38. Rb1 Ke6 39. Kh2 Nd5 40. a5 Ra7 41. Ra1 c4 42. Re1 c3 43. Rxe4 c2 44. Rxe5+ Kf7 45. Re1 Rxa5 46. Be5 Nf4 47. Bc7 Rd5 48. Ra1 Rd1 49. Ra7 Rd7 50. g3 c1=Q 51. Bxf4 Qc6 52. Be3 Rxa7 53. Bxa7 b3 54. Bd4 Qf3 55. h4 gxh4 56. Kh3 Kg6 57. Bb2 Qh1+ 58. Kg4 h5+ 59. Kf4 h3 60. g4 h2 61. gxh5+ Kxh5 62. f3 Qe1 63. Ba1 h1=Q 64. Bc3 Qhh4+ 65. Kf5 Qg5# 0-1
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "2"]
+[White "Lc0-Metal"]
+[Black "NNUE-v3"]
+[Result "0-1"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Bd3 Bc5 9. O-O O-O 10. Nc3 Bd4 11. Be2 Rb8 12. d3 Bf5 13. Nf3 c5 14. Na4 e4 15. dxe4 Nxe4 16. c3 Bf6 17. Bf4 Rb7 18. Qxd8 Rxd8 19. Ba6 Re7 20. Rad1 Rxd1 21. Rxd1 Bd7 22. Be3 Bxa4 23. Rd8+ Re8 24. Rxe8+ Bxe8 25. Bd3 Bc6 26. b4 cxb4 27. cxb4 Nb7 28. b5 Bd5 29. Bxa7 Nec5 30. Be2 Bxa2 31. Ne1 Ne4 32. Bf3 Nbd6 33. b6 Bd4 34. Bxe4 Nxe4 35. Nd3 Bc4 36. Nb4 Bb5 37. Nd5 Bxf2+ 38. Kh1 Bd4 39. Ne7+ Kf8 40. Nf5 Bc5 41. h3 Bc6 42. Bb8 Bxb6 43. Be5 f6 44. Bd4 Bc7 45. Kg1 g6 46. Ne3 Bg3 47. Nf1 Bd6 48. Nh2 Ng3 49. Kf2 Nf5 50. Nf3 Bxf3 51. Bxf6 Bc6 52. g4 Kf7 53. Bg5 Bg3+ 54. Ke2 Nd4+ 55. Kf1 Nf3 56. Kg2 Bd6 57. Be3 Ng5+ 58. Kf2 Nxh3+ 59. Ke1 Bf3 60. Kd2 Bxg4 61. Kd3 Nf4+ 62. Kc3 Nd5+ 63. Kd3 Nxe3 64. Ke4 h5 65. Kxe3 Be6 66. Kd2 h4 67. Kc3 h3 68. Kd3 h2 69. Kd4 h1=Q 70. Kd3 Qf3+ 71. Kc2 Bf4 72. Kb2 Qb3+ 73. Ka1 Be5# 0-1
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "3"]
+[White "NNUE-v3"]
+[Black "Lc0-Metal"]
+[Result "0-1"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. Bc4 Be7 8. O-O O-O 9. a3 b5 10. Bb3 h6 11. Be3 Bb7 12. f3 Nc6 13. Nxc6 Bxc6 14. Qe1 Qc7 15. Qg3 Kh8 16. Rad1 a5 17. a4 bxa4 18. Nxa4 Rfb8 19. Nc5 a4 20. Bc4 Rxb2 21. Rf2 a3 22. Bd4 Bb5 23. Bd3 e5 24. Bxb2 axb2 25. Nb3 Bxd3 26. cxd3 Qc3 27. Nd2 Nh5 28. Qg4 Nf4 29. Nb1 Qb3 30. Rff1 Bd8 31. d4 Bb6 32. Kh1 Bxd4 33. Rxd4 exd4 34. Qxf4 Rc8 35. h3 Rc2 36. Kh2 Qc4 37. Rg1 Rc1 38. Qxd6 Rxg1 39. Qb8+ Kh7 40. Qxb2 Rd1 41. Kg3 Qc7+ 42. f4 Rd3+ 43. Kf2 Qxf4+ 44. Ke1 Re3+ 45. Qe2 d3 46. Qxe3 Qxe3+ 47. Kf1 Qe2+ 48. Kg1 Qe1+ 49. Kh2 Qxb1 50. g4 d2 51. g5 d1=Q 52. g6+ Kh8 53. Kg3 Qbd3+ 54. Kh2 Q1e2+ 55. Kg1 Qf1+ 56. Kh2 Qdxh3# 0-1
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.02"]
+[Round "4"]
+[White "Lc0-Metal"]
+[Black "NNUE-v3"]
+[Result "1-0"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. f3 Bg7 7. Be3 O-O 8. Qd2 d5 9. e5 Nfd7 10. f4 Nb6 11. O-O-O Bg4 12. Re1 Nc4 13. Bxc4 dxc4 14. h3 Bd7 15. Rd1 Qa5 16. a3 Nc6 17. Qe2 Nxd4 18. Bxd4 Bc6 19. h4 Rfd8 20. h5 Rac8 21. hxg6 hxg6 22. Qg4 e6 23. Qh3 Rd7 24. Qh7+ Kf8 25. Bf2 Rxd1+ 26. Rxd1 Bxg2 27. Bh4 Qc5 28. Bf6 Bxf6 29. exf6 Ke8 30. f5 exf5 31. Qh8+ Qf8 32. Qh2 Qc5 33. Qxg2 Qc6 34. Nd5 c3 35. bxc3 Qa6 36. Kb2 Qb5+ 37. Ka1 Rc6 38. Qh2 Qc5 39. Qb8+ Rc8 40. Qe5+ Kf8 41. Kb2 Qb5+ 42. Kc1 Qc5 43. Rh1 Qxa3+ 44. Kd2 Kg8 45. Ne7+ Qxe7 46. fxe7 f6 47. Qxf6 f4 48. Qxg6# 1-0
+

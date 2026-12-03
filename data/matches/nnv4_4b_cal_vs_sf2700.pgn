@@ -1,0 +1,66 @@
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "1"]
+[White "NNv4-4B-Calibrated"]
+[Black "SF19-2700"]
+[Result "1-0"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. e5 Ng4 7. cxd4 d5 8. Bb5 Bf8 9. O-O Be7 10. h3 h5 11. hxg4 hxg4 12. Ne1 Bd7 13. Nc3 f5 14. Nxd5 Bc5 15. dxc5 Qh4 16. Nxc7+ Kf8 17. Qd6+ Ne7 18. Bh6 Rxh6 19. Qxh6 Qxh6 20. Bxd7 Qd2 21. Be6 Rb8 22. Bb3 g6 23. Nc2 Kg7 24. Rad1 Qh6 25. Rd7 Rf8 26. Rxe7+ Kh8 27. Ne6 a5 28. Nxf8 Qxf8 29. Rf7 Qe8 30. e6 g3 31. e7 a4 32. Rf8+ Kh7 33. Rxe8 g5 34. Bxa4 gxf2+ 35. Kxf2 g4 36. Rf8 b5 37. Rh1+ Kg6 38. e8=Q+ Kg5 39. Rh5+ Kf4 40. Rfxf5# 1-0
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "2"]
+[White "SF19-2700"]
+[Black "NNv4-4B-Calibrated"]
+[Result "1-0"]
+[Opening "Italian Game"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 b5 6. Qe2 Nd4 7. Qxe5+ Qe7 8. Qxe7+ Bxe7 9. Bd3 Bb7 10. Nf3 Nxf3+ 11. gxf3 O-O-O 12. Bxb5 Nxd5 13. c3 Nf4 14. d4 Ng2+ 15. Ke2 c5 16. Rd1 cxd4 17. cxd4 Nh4 18. Rd3 Bf6 19. Nd2 Bxd4 20. Nc4 a6 21. Ba4 Bf6 22. Nd6+ Rxd6 23. Rxd6 Bxf3+ 24. Kf1 Bg2+ 25. Kg1 Be5 26. Rxa6 Bb7 27. Rb6 Rd8 28. a3 Rd4 29. Rb4 Be4 30. f4 Rxb4 31. axb4 Bd4+ 32. Kf1 Bd3+ 33. Ke1 Nf3+ 34. Kd1 Nxh2 35. Bc6 Kc7 36. Ra3 Bc4 37. Be4 f6 38. Bxh7 Nf1 39. Bd3 Bxd3 40. Rxd3 Bb6 41. Rf3 Nh2 42. Rh3 Ng4 43. Rh5 Bd4 44. b5 g6 45. Rh7+ Kb6 46. Kc2 Nf2 47. Rg7 Kc5 48. Rxg6 Kxb5 49. Bd2 Kc4 50. b3+ Kd5 51. Rh6 f5 52. Ra6 Ke4 53. Rc6 Kf3 54. b4 Ne4 55. b5 Ke2 56. Bc1 Kf3 57. Kd3 Bg1 58. Kc2 Ng3 59. Rc3+ Kg4 60. Be3 Bxe3 61. Rxe3 Kxf4 62. Kd3 Ne4 63. b6 Nd6 64. Re6 Nb7 65. Kd4 Na5 66. Kd5 Kg5 67. Re7 f4 68. Rg7+ Kf5 69. Ra7 f3 70. Rxa5 f2 71. Ra1 Kf4 72. b7 Ke3 73. Rc1 Kd2 74. Ra1 Ke3 75. b8=Q Kf3 76. Qh2 Kg4 77. Qb8 Kf3 78. Ra3+ Kg2 79. Rg3+ Kf1 80. Rc3 Kg2 81. Rg3+ Kf1 82. Qb2 Ke1 83. Qc1+ Ke2 84. Qe3+ Kd1 85. Qd3+ Kc1 86. Qe3+ Kb1 87. Qxf2 Ka1 88. Rg4 Kb1 89. Ra4 Kc1 90. Ra2 Kb1 91. Qb2# 1-0
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "3"]
+[White "NNv4-4B-Calibrated"]
+[Black "SF19-2700"]
+[Result "0-1"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Be2 g6 7. Nxc6 bxc6 8. h4 h5 9. e5 dxe5 10. Qxd8+ Kxd8 11. Bf3 Kc7 12. Ne4 Nxe4 13. Bxe4 Bf5 14. Bxf5 gxf5 15. Bd2 Rg8 16. Bc3 Kd6 17. O-O Ke6 18. a3 Rd8 19. a4 f6 20. Rfd1 Rc8 21. b3 Bh6 22. Kf1 Rg4 23. g3 f4 24. gxf4 exf4 25. Bd4 f3 26. Re1+ Kf7 27. Bc5 e5 28. Rac1 Rcg8 29. Ra1 Rg1# 0-1
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "4"]
+[White "SF19-2700"]
+[Black "NNv4-4B-Calibrated"]
+[Result "1-0"]
+[Opening "Sicilian Najdorf"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 Nc6 6. Bb5 Bd7 7. Bg5 e6 8. Bxc6 bxc6 9. f4 Qb6 10. Qd2 d5 11. Nb3 a5 12. a4 Ng4 13. O-O-O Nf2 14. Qe2 Nxh1 15. exd5 Nf2 16. Rd4 c5 17. Rd2 c4 18. dxe6 Bxe6 19. f5 cxb3 20. Nd5 Qc6 21. Nc7+ Qxc7 22. Qb5+ Bd7 23. Qe2+ Be6 24. Qb5+ Bd7 25. Re2+ Be7 26. Rxe7+ Kf8 27. Qxb3 Be6 28. fxe6 Qe5 29. Rxf7+ Kg8 30. Be3 Ng4 31. Ra7 Rb8 32. Ra8 Qxe3+ 33. Qxe3 Rxa8 34. Qf3 Ra7 35. Qg3 Ra8 36. Qxg4 h6 37. Qh5 Kh7 38. b4 axb4 39. Qf5+ Kg8 40. Kb2 Re8 41. Qf7+ Kh7 42. Qf5+ Kg8 43. Kb3 Re7 44. h4 h5 45. Qc5 Kf8 46. a5 Rh6 47. a6 Rxe6 48. a7 Kf7 49. Qf5+ Rf6 50. Qd5+ Kg6 51. a8=Q Rfe6 52. Qg5+ Kf7 53. Qf5+ Rf6 54. Qfd5+ Kg6 55. Qg5+ Kh7 56. Qxh5+ Rh6 57. Qf5+ Rg6 58. Qh5+ Rh6 59. Qg5 Rhe6 60. Qd2 Re8 61. Qf3 Re5 62. Qdf2 Rd8 63. Qa7 Rg8 64. Qg4 Kh8 65. Qg6 Re3+ 66. Qxe3 Ra8 67. Qd4 Ra3+ 68. Kxb4 Rb3+ 69. cxb3 Kg8 70. Qd8# 1-0
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "5"]
+[White "NNv4-4B-Calibrated"]
+[Black "SF19-2700"]
+[Result "1/2-1/2"]
+[Opening "Queen's Gambit"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 dxc4 5. e4 Bb4 6. Bxc4 Nxe4 7. O-O Nxc3 8. bxc3 Be7 9. Bd3 c5 10. Ba3 cxd4 11. Bxe7 Qxe7 12. cxd4 O-O 13. Ne5 Nd7 14. Rc1 Nf6 15. Qf3 Qd6 16. Rfe1 Qd5 17. Qh3 h6 18. Qe3 b6 19. Be2 Qd6 20. Bf3 Rb8 21. Nc6 Ra8 22. Qe5 Qxe5 23. Ne7+ Kh7 24. dxe5 Nd5 25. Be4+ Kh8 26. Rcd1 Bb7 27. Nxd5 exd5 28. Bxd5 Rab8 29. e6 fxe6 30. Bxe6 b5 31. Rc1 a5 32. h3 Bc8 33. Bd5 Bb7 34. Be6 Rfe8 35. f4 Red8 36. Rc2 Ba8 37. Bf7 b4 38. Re5 Rf8 39. Rc7 a4 40. Rec5 Be4 41. Re5 Rxf7 42. Rxf7 Bg6 43. Ra7 b3 44. Rxa4 b2 45. Re1 b1=R 46. Rxb1 Rxb1+ 47. Kh2 Rc1 48. g4 Bb1 49. g5 Bf5 50. Ra5 Bd3 51. Rd5 Be4 52. Rd4 Bf5 53. h4 h5 54. Rd5 Rc2+ 55. Kg3 Rc3+ 56. Kf2 g6 57. Ra5 Rh3 58. a4 Rxh4 59. Ra8+ Kh7 60. Ra7+ Kg8 61. Ra8+ Kf7 62. Ke3 Ke6 63. a5 Kd6 64. a6 Kc6 65. Rf8 Kb6 66. Rf6+ Ka7 67. Rd6 Rg4 68. Kd4 h4 69. Ke5 Rg1 70. Rd8 h3 71. Rh8 Rd1 72. Kf6 Rd3 73. Rh7+ Kb8 74. Rb7+ Ka8 75. Rb2 Ka7 76. Kg7 Rc3 77. Ra2 Rc7+ 78. Kf6 Rc3 79. Rb2 Rc2 80. Rb7+ Kxa6 81. Re7 Kb5 82. Rb7+ Kc6 83. Rh7 h2 84. Ke5 Kb5 85. Rh8 Rd2 86. Kf6 Kb6 87. Kg7 Rd7+ 88. Kf6 Rd2 89. Kg7 Rf2 90. Kf6 1/2-1/2
+
+[Event "1v1 Engine Match"]
+[Site "?"]
+[Date "2026.12.03"]
+[Round "6"]
+[White "SF19-2700"]
+[Black "NNv4-4B-Calibrated"]
+[Result "1/2-1/2"]
+[Opening "Queen's Gambit"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Bb4 5. Qa4+ Nc6 6. cxd5 exd5 7. Ne5 Bd7 8. Nxc6 Bxc3+ 9. bxc3 Bxc6 10. Qc2 Qb8 11. Bg5 Ne4 12. Bf4 a5 13. Rb1 g5 14. Be5 f6 15. f3 fxe5 16. fxe4 exd4 17. e3 dxe3 18. exd5 Bxd5 19. Bc4 Qd8 20. Rd1 c6 21. Rf1 Qd7 22. h3 O-O-O 23. Bxd5 cxd5 24. Qf5 Kb8 25. Qxd7 Rxd7 26. Rf5 a4 27. Rd3 Re7 28. Rfxd5 Rf8 29. R5d4 a3 30. c4 Kc7 31. h4 e2 32. Rf3 Rg8 33. Rdd3 gxh4 34. Rde3 Rxe3 35. Rxe3 Rxg2 36. Rxa3 Kc6 37. Re3 Kc5 38. Rh3 Rg4 39. Rb3 Rg2 40. Rh3 Rg4 41. Rb3 Kc6 42. Ra3 Rxc4 43. Re3 Rd4 44. Re6+ Rd6 45. Re3 Rd4 46. Kxe2 Kd6 47. a3 b6 48. Ke1 h5 49. Rf3 Ke5 50. Rb3 Kf4 51. Kf2 Rd6 52. a4 Kg4 53. Rb5 Rd4 54. Rxb6 Rxa4 55. Rb1 Rc4 56. Kg2 h3+ 57. Kh2 Rc2+ 58. Kh1 Rf2 59. Rb3 Rf3 60. Rb4+ Kg3 61. Rb1 Ra3 62. Rd1 Rb3 63. Rc1 Rf3 64. Rg1+ Kh4 65. Rb1 Rf4 66. Rg1 Rf2 67. Rd1 Kg3 68. Kg1 Rf3 69. Ra1 Re3 70. Rc1 Rf3 71. Rb1 Ra3 72. Rd1 Rc3 73. Kh1 Ra3 74. Rc1 Rb3 75. Re1 Ra3 76. Kg1 Rc3 77. Ra1 Re3 78. Rf1 Ra3 79. Kh1 Rf3 80. Re1 Ra3 81. Rc1 Rb3 82. Rd1 Ra3 1/2-1/2
+
