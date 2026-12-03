@@ -1,53 +1,61 @@
 # Chess Engine
 
-A C++17 bitboard chess engine featuring **PeSTO classical evaluation with configurable Grandmaster playstyles**, an **incremental ARM NEON SCReLU NNUE neural network**, full **UCI protocol** support with MultiPV, and a **real-time web analysis GUI**.
+A C++17 bitboard chess engine featuring a **quantized 4-Bucket Factorized SCReLU NNUE (`NNv5`)** with **ARM NEON SDOT SIMD** and a **lazy forward-only accumulator stack**, **PeSTO classical evaluation with empirically calibrated Grandmaster playstyles**, full **UCI protocol** support with `MultiPV`, and a **Lichess-inspired web analysis workbench**.
 
 ---
 
 ## Strength & Benchmarks
 
-Evaluated head-to-head against calibrated **Stockfish 19** (`UCI_LimitStrength` / `UCI_Elo`, `0.2s/move`, varied opening book pairs on Apple Silicon):
+Evaluated head-to-head in alternating opening-book gauntlets (`0.2s/move` vs Stockfish 19 `UCI_Elo`; `0.3s/move` vs full-strength Leela Chess Zero on Apple Silicon Metal):
 
-| Evaluation Mode | Speed (Depth 9) | vs Stockfish 1700 | vs Stockfish 2000 | vs Stockfish 2300 | vs Stockfish 2500 | Estimated Strength |
-|---|---|---|---|---|---|---|
-| **Classical PeSTO** | ~1.10M NPS | `4.0 – 0.0` | `3.0 – 1.0` | `2.5 – 1.5` | `2.0 – 2.0` | **~2450–2500 Elo** *(UCI)* |
-| **NNUE v3 (SCReLU + NEON)** | ~585k NPS | — | `2.5 – 1.5` | `1.5 – 2.5` | `2.0 – 2.0` | **~2250–2450 Elo** *(UCI)* |
+| Engine / Opponent | Time Control | Score | W / D / L | Estimated Performance | Match PGN |
+|---|---|---:|---|---|---|
+| **vs Stockfish 19 (`2500`)** | `0.2s`/move | **6.0 – 0.0** | `+6 =0 -0` | **100%** (6/6 checkmates) | [nnv5_vs_sf2500.pgn](data/matches/nnv5_vs_sf2500.pgn) |
+| **vs Stockfish 19 (`2700`)** | `0.2s`/move | **3.5 – 2.5** | `+3 =1 -2` | **~2758 Elo** (`+58`) | [nnv5_release_vs_sf2700.pgn](data/matches/nnv5_release_vs_sf2700.pgn) |
+| **vs Stockfish 19 (`2800`)** | `0.2s`/move | **3.5 – 2.5** | `+2 =3 -1` | **~2858 Elo** (`+58`) | [nnv5_vs_sf2800.pgn](data/matches/nnv5_vs_sf2800.pgn) |
+| **vs Stockfish 19 (`2900`)** | `0.2s`/move | **1.5 – 4.5** | `+0 =3 -3` | **25.0%** (`-191`, 3 draws) | [nnv5_vs_sf2900.pgn](data/matches/nnv5_vs_sf2900.pgn) |
+| **vs Lc0 `0.32.1` (Metal GPU)** | `0.3s`/move | **1.5 – 2.5** | `+1 =1 -2` | **37.5%** (`-89`, 94-ply win) | [nnv5_vs_lc0.pgn](data/matches/nnv5_vs_lc0.pgn) |
 
-- **Perft Correctness:** **18 / 18** standard benchmark positions pass (Startpos Depth 1–5, Kiwipete Depth 1–4, Positions 3–5 Depth 1–3).
+- **Release Speed:** **~2.59M NPS** from Startpos (`-O3 -march=native -flto -DNDEBUG`).
+- **Perft Correctness:** **18 / 18** standard benchmark positions pass (`Startpos D5 = 4,865,609`, `Kiwipete D4 = 4,085,603`, `Positions 3–5 D1–3`).
 
 ---
 
 ## Architecture & Features
 
 ### Core Engine (`engine_src/`)
-- **Bitboards & Magic Bitboards:** 64-bit piece bitboards with precomputed magic lookup tables for sliding piece attacks (bishops, rooks, queens).
-- **Incremental Make/Unmake:** Zero-copy `make_move` / `unmake_move` with `UndoInfo`, incrementally updating Zobrist hashes, tapered PeSTO scores, game phase, and NNUE accumulators.
-- **Search:** Negamax with Alpha-Beta pruning, Principal Variation Search (PVS), Iterative Deepening, Aspiration Windows, Age-Based Transposition Table, Quiescence Search with Static Exchange Evaluation (SEE), Null Move Pruning, Late Move Reductions (LMR), Futility Pruning, Late Move Pruning (LMP), Razoring, Check Extensions, Mate Distance Pruning, and **root MultiPV (`1..5`)**.
-- **Move Ordering:** Hash move → MVV-LVA captures → Promotions → Killer moves → Counter-move heuristic → History heuristic.
-- **Thread-Safe UCI:** Atomic search IDs with non-blocking bounded `stop_search` prevent stale `bestmove` leaks and UI freezes.
+- **Bitboards & Magic Bitboards:** 64-bit piece bitboards (`pieces[2][6]`, `occupancy[3]`) with `O(1)` magic lookup tables for sliding pieces (`bishops`, `rooks`, `queens`).
+- **Zero-Copy Make/Unmake:** In-place `make_move` / `unmake_move` backed by stack `UndoInfo`, incrementally maintaining Zobrist XOR hashes, tapered PeSTO scores, and game phase across central piece helpers.
+- **Search (`search.h/.cpp`):** Negamax + Principal Variation Search (PVS), Iterative Deepening, Aspiration Windows (with root fail-high move promotion), **2-slot `TTBucket`** (`64 MB` default hash, `!is_pv` TT cutoff guard), Quiescence Search + Static Exchange Evaluation (`SEE`), Null Move Pruning, Internal Iterative Reduction (IIR), logarithmic LMR, safe shallow Reverse Futility Pruning (`depth <= 3`), Razoring, Futility Pruning, LMP, Check Extensions, Mate Distance Pruning, and **root `MultiPV 1..5`**.
+- **Move Ordering:** Hash move $\to$ MVV-LVA / `SEE >= 0` captures $\to$ Promotions $\to$ 2 Killer moves $\to$ Counter-move heuristic $\to$ History heuristic (Insertion Sort).
+- **Thread-Safe UCI (`uci.cpp`):** Atomic `current_search_id` prevents stale `bestmove` leaks; bounded `15 ms` join with detached cleanup keeps slider/GUI interruptions non-blocking.
 
 ### Dual Evaluation
-1. **Classical PeSTO + Playstyle Modulation:** Tapered Middlegame/Endgame PeSTO piece-square tables combined with pawn structure (doubled, isolated, passed), piece mobility, bishop pair, open/semi-open file rooks, and king safety—modulated dynamically across 6 playstyle settings.
-2. **NNUE v3 (`(768 → 256)×2 → 1` SCReLU):** Shallow Squared Clipped ReLU neural network quantized to `int16` (`QA=181, QB=64`), updated incrementally in `make_move`/`unmake_move` with **ARM NEON SIMD** vectorization (portable scalar fallback on non-ARM targets). Trained via hybrid Stockfish 19 static NNUE + PeSTO distillation on **117,780** diverse prime-era GM and endgame positions (**221,666** mirrored training vectors).
+1. **NNv5 (`(4 × 768 → 256)×2 → 32 → 32 → 1` Factorized SCReLU):**
+   - **4 King Buckets + Horizontal Mirroring (`3,072` features per perspective):** Flank castled (`a/b/g/h`), queenside/bishop file (`c/f`), uncastled center (`d/e`), and exposed/active king (`ranks 3–8`). Virtual shared `768 → 256` weights fold into per-bucket tables at export (`nnue.bin`, `1,608,520 bytes`).
+   - **Quantization & SIMD:** Quantized with `QA=181` ($181^2 = 32,761 \le \text{INT16\_MAX}$), `QS=128`, `QW=128`, `QOUT=256`. Vectorized with **ARMv8.2+ NEON `vdotq_s32` (`SDOT`)** on L1 and `vmlal_s16` on L2 (portable scalar fallback on non-ARM targets).
+   - **Lazy Forward-Only Accumulator Stack:** `SearchInfo::acc_stack` + compact `NNUEDelta` descriptors skip NNUE vector math on TT cutoffs, null moves, and illegal-move rollbacks.
+   - **Training (`nnue_trainer/`):** Trained on **551,329 positions** (`1,042,176` mirrored training vectors, `30,241` leak-free unseen game validation vectors) distilled from pure `1.0x` Stockfish 19 static NNUE `eval` (with a `>750 cp` extreme-material guard), reaching **83.3 cp unseen Val MAE**.
+2. **Classical PeSTO + Grandmaster Playstyles (`evaluation.cpp`, `nen_profiles.h`):**
+   - Tapered Middlegame/Endgame PeSTO PSTs (`24` phases) + pawn structure, mobility, bishop pair, open/semi-open rooks, and king safety modulated by precomputed fixed-point `_1000` multipliers.
 
-### Playstyle Settings & Prime-Era GM Profiles
-Configurable in real time via sliders, presets, or UCI options (`Style_Calculation`, `Style_Aggression`, `Style_Structure`, `Style_Creativity`, `Style_Defense`, `Style_Activity`, `Style_Preset`). Changing any playstyle slider automatically switches to Classical evaluation.
+### Empirical Prime-Era GM Profiles (`5,482` Games)
+Configurable live via sliders, presets, or UCI (`Style_Calculation`, `Style_Aggression`, `Style_Structure`, `Style_Creativity`, `Style_Defense`, `Style_Activity`, `Style_Preset`). Presets are empirically calibrated by [`scripts/train_nen_styles.py`](scripts/train_nen_styles.py) across **5,482 classical prime-era games** (`205,205` GM-perspective plies after ply 10) and enforced in CI via `--check`:
 
-Presets are empirically calibrated from **900 prime-era classical games** (150 per player, 30,778 GM-perspective plies):
+| Grandmaster | Prime Era | Games | Calc | Aggr | Struct | Creat | Def | Act |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Morphy** | 1857–1859 | 159 | 95% | 95% | 25% | 95% | 25% | 87% |
+| **Tal** | 1957–1961 | 312 | 56% | 57% | 42% | 75% | 56% | 87% |
+| **Petrosian** | 1962–1969 | 426 | 25% | 25% | 95% | 25% | 91% | 25% |
+| **Karpov** | 1974–1985 | 678 | 30% | 34% | 85% | 51% | 95% | 60% |
+| **Kasparov** | 1985–2000 | 1,333 | 47% | 48% | 66% | 65% | 76% | 58% |
+| **Carlsen** | 2013–2021 | 2,574 | 52% | 48% | 42% | 62% | 69% | 95% |
+| **Balanced** | — | — | 50% | 50% | 50% | 50% | 50% | 50% |
 
-| Grandmaster | Prime Era | Calc | Aggr | Struct | Creat | Def | Act |
-|---|---|---|---|---|---|---|---|
-| **Mikhail Tal** | 1957–1961 | 61% | 56% | 43% | 79% | 62% | 80% |
-| **Tigran Petrosian** | 1962–1969 | 31% | 25% | 95% | 25% | 95% | 25% |
-| **Anatoly Karpov** | 1974–1985 | 25% | 31% | 85% | 63% | 93% | 64% |
-| **Paul Morphy** | 1857–1859 | 95% | 95% | 25% | 95% | 25% | 95% |
-| **Garry Kasparov** | 1985–2000 | 49% | 48% | 65% | 56% | 92% | 69% |
-| **Magnus Carlsen** | 2013–2021 | 54% | 43% | 27% | 43% | 70% | 78% |
-| **Balanced** | — | 50% | 50% | 50% | 50% | 50% | 50% |
-
-### Web GUI (`gui/`)
-- Dark Lichess-inspired analysis workspace served via Node.js + Server-Sent Events (SSE) with 100% native C++ move validation.
-- Live evaluation bar, MultiPV candidate lines, interactive 6-axis playstyle radar & sliders, PESTO/NNUE mode switcher, HTML5 drag-and-drop & click-to-move, promotion modal (`Escape`/backdrop cancel), custom FEN loader, and keyboard shortcuts (`F`, `U`, `N`, `Space`).
+### Web Workbench (`gui/`)
+- Swiss-editorial `100vh` 3-column analysis UI served by zero-dependency Node.js + Server-Sent Events (SSE), with 100% native C++ move legality (`zero` JS chess rules).
+- **Interactive Board:** Viewport-scaling `8x8` board, flush Lichess sigmoid eval bar, top/bottom player plates with captured material badges, HTML5 drag-and-drop & click-to-move, promotion modal, best/alt PV SVG arrows, and custom FEN loader.
+- **Lichess-Style Analysis & Match Archive:** Seamless backward/forward ply navigation (`/api/goto_ply`), clickable Advantage Sparkline, full-game `Analyze full game` grading (`/api/analyze_game` returning White/Black ACPL & `?!`/`?`/`??` classifications), `MultiPV 1–3`, 6-axis GM playstyle radar, and filterable recorded match browser (`/api/matches`, `/api/load_moves`).
 
 ---
 
@@ -56,9 +64,9 @@ Presets are empirically calibrated from **900 prime-era classical games** (150 p
 ### Prerequisites
 - C++17 compiler (Clang / GCC / MSVC) & CMake 3.16+
 - Node.js 18+ (for the Web GUI)
-- Python 3.9+ (for testing, training pipelines, and 1v1 engine matches)
+- Python 3.9+ (for testing, training pipelines, match PGN parsing, and 1v1 matches)
 
-### 1. Build the C++ Engine
+### 1. Build the C++ Engine (Release)
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
@@ -88,6 +96,7 @@ setoption name Style_Defense value 70
 d / display              # Print ASCII board & FEN
 eval                     # Static evaluation from side-to-move perspective
 evalfen <fen>            # Fast single-line static evaluation of a FEN
+bench [depth]            # 8-position NPS benchmark
 perftsuite [max_depth]   # Run built-in perft verification suite
 go perft <depth>         # Perft divide
 legalmoves / state       # Legal move list / structured GUI state
@@ -107,31 +116,33 @@ python3 -m venv .venv
 ```bash
 .venv/bin/python scripts/run_all_tests.py
 ```
-Covers: playstyle provenance CI gate (`--check`), 18/18 perft benchmarks & tactics, NNUE accuracy & color symmetry, playstyle eval deltas, UCI option advertising, 5× game-flow anti-duplication regression, and GUI REST/SSE endpoints.
+Covers: playstyle provenance CI gate (`--check`), 18/18 perft benchmarks & tactics, NNUE accuracy & color symmetry, playstyle eval deltas, UCI option advertising, 5x game-flow anti-duplication regression, and GUI REST/SSE endpoints.
 
-### Re-Train Playstyle Profiles or NNUE Weights
+### Re-Train Playstyle Profiles or NNv5 Weights
 ```bash
 # Re-derive engine_src/nen_profiles.h from data/pgn/*.pgn
 .venv/bin/python scripts/train_nen_styles.py
 .venv/bin/python scripts/train_nen_styles.py --check
 
-# Re-train NNUE v3 (installs torch + uses Stockfish if available, else PeSTO)
+# Re-train NNv5 (requires PyTorch + Stockfish 19 for static eval & self-play)
 .venv/bin/pip install torch numpy
 .venv/bin/python nnue_trainer/train.py
 ```
 
-### Run 1v1 Matches Against Stockfish or Other UCI Engines
+### Run 1v1 Matches Against Stockfish or Lc0
 ```bash
-# Benchmark NNUE v3 against Stockfish at 2000 Elo (varied opening book pairs)
+# Benchmark NNv5 against Stockfish at 2800 Elo
 .venv/bin/python scripts/match.py \
-  --e1 ./build/engine --e1-nnue \
-  --e2 /opt/homebrew/bin/stockfish --e2-elo 2000 \
-  --movetime 0.2 --games 6 --openings --pgn match.pgn
+  --e1-nnue --e1-name "NNv5-Release" \
+  --e2 /opt/homebrew/bin/stockfish --e2-elo 2800 \
+  --movetime 0.2 --games 6 --openings --pgn data/matches/nnv5_vs_sf2800.pgn
 
-# Playstyle showdown (Tal vs Petrosian)
+# Benchmark against Lc0 on Metal
 .venv/bin/python scripts/match.py \
-  --e1-style Tal --e2-style Petrosian \
-  --movetime 0.2 --games 6 --openings
+  --e1-nnue --e1-name "NNv5-Release" \
+  --e2 /opt/homebrew/bin/lc0 \
+  --e2-opt "WeightsFile=/opt/homebrew/Cellar/lc0/0.32.1/libexec/42850.pb.gz" \
+  --movetime 0.3 --games 4 --openings --pgn data/matches/nnv5_vs_lc0.pgn
 ```
 
 ---
@@ -140,34 +151,37 @@ Covers: playstyle provenance CI gate (`--check`), 18/18 perft benchmarks & tacti
 
 ```text
 ChessEngine/
-├── CMakeLists.txt              # C++17 CMake build configuration
-├── README.md                   # Project documentation
+├── CMakeLists.txt              # C++17 CMake Release/LTO build configuration
+├── README.md                   # Project overview & quick start
+├── FROM_SCRATCH_GUIDE.md       # Step-by-step build guide from empty directory
 ├── requirements.txt            # Python dependencies
-├── nnue.bin                    # Quantized NNUE v3 (SCReLU) weights
+├── nnue.bin                    # Quantized NNv5 (4-bucket SCReLU) weights
 ├── engine_src/                 # Native C++17 chess engine
-│   ├── main.cpp                # Entry point & subsystem initialization
+│   ├── main.cpp                # Entry point & subsystem initialization (64MB TT)
 │   ├── bitboard.h / .cpp       # 64-bit bitboards & bit manipulation
-│   ├── position.h / .cpp       # Board state, FEN, incremental make/unmake
+│   ├── position.h / .cpp       # Board state, FEN, zero-copy make/unmake
 │   ├── movegen.h / .cpp        # Magic bitboards, move generation, SEE
 │   ├── evaluation.h / .cpp     # Tapered PeSTO + dynamic playstyle evaluation
-│   ├── nen_profiles.h          # Data-derived prime-era GM profiles
-│   ├── nnue.h / .cpp           # Incremental ARM NEON SCReLU NNUE inference
-│   ├── search.h / .cpp         # Alpha-Beta/PVS, TT, MultiPV, pruning
+│   ├── nen_profiles.h          # Data-derived prime-era GM profiles (5,482 games)
+│   ├── nnue.h / .cpp           # 4-bucket ARM NEON SDOT NNv5 inference & delta apply
+│   ├── search.h / .cpp         # PVS, 2-slot TTBucket, lazy NNUE stack, MultiPV, pruning
 │   ├── zobrist.h / .cpp        # Incremental Zobrist position hashing
 │   ├── perft.h / .cpp          # Perft & divide verification harness
 │   └── uci.h / .cpp            # Thread-safe UCI protocol loop
-├── gui/                        # Local Web Analysis GUI
-│   ├── index.html              # Interactive board, eval bar, radar & controls
-│   ├── server.js               # Node.js UCI-to-REST/SSE bridge
+├── gui/                        # Local Web Analysis Workbench
+│   ├── index.html              # Swiss-editorial 3-column UI, eval bar, radar & review
+│   ├── server.js               # Node.js UCI-to-REST/SSE bridge & ACPL game analyzer
 │   ├── package.json            # Node metadata
 │   └── pieces/                 # Local SVG chess piece assets
-├── nnue_trainer/               # PyTorch NNUE v3 distillation & export pipeline
-│   ├── model.py                # SCReLU (768->256)x2->1 architecture & NNv3 exporter
-│   ├── dataset.py              # Feature extraction (Simple768)
-│   └── train.py                # Hybrid Stockfish 19 + PeSTO training script
-├── data/pgn/                   # Prime-era classical GM PGN datasets (900 games)
+├── nnue_trainer/               # PyTorch NNv5 distillation & export pipeline
+│   ├── model.py                # Factorized 4-bucket SCReLU model & NNv5 exporter
+│   ├── dataset.py              # King-bucketed horizontal-mirrored feature extractor
+│   └── train.py                # Stockfish 19 distillation & leak-free trainer
+├── data/
+│   ├── pgn/                    # Prime-era classical GM PGN datasets (5,482 games)
+│   └── matches/                # Recorded engine match PGNs (vs Stockfish, Lc0, Maia, PeSTO)
 └── scripts/                    # Test suites, training CLI, and 1v1 match runner
-    ├── run_all_tests.py        # Master CI test runner
+    ├── run_all_tests.py        # Master CI test runner (7 suites)
     ├── engine_path.py          # Central binary path resolver
     ├── match.py                # 1v1 UCI match & Elo benchmark runner
     ├── train_nen_styles.py     # Playstyle feature extractor & header generator
