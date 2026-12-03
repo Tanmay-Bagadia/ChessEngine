@@ -3,72 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Engine — Playstyle Settings & Modern Analysis</title>
+    <title>Chess Engine — Playstyle Modeling & Modern Analysis</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* surfaces */
-            --bg-primary: #161512;
-            --bg-secondary: #262421;
-            --bg-tertiary: #363431;
-            --bg-raised: #2C2A26;
-            --border: #403D39;
-            --border-soft: rgba(255, 255, 255, 0.08);
+            /* Warm Dark Ramp from Unslop Tokens */
+            --bg-deep: #12110F;
+            --bg-page: #161513;
+            --bg-card: #1C1A18;
+            --bg-raised: #262421;
+            --bg-hover: #322F2B;
+            --border: rgba(239, 233, 222, 0.08);
+            --border-subtle: rgba(239, 233, 222, 0.05);
+            --border-hover: rgba(239, 233, 222, 0.16);
 
-            /* text */
-            --text-main: #BABABA;
-            --text-bright: #FFFFFF;
-            --text-muted: #8B8781;
-            --text-code: #EDEBE7;
+            /* Typography Roles */
+            --text-primary: #EFE9DE;
+            --text-secondary: #AAA398;
+            --text-muted: #8A847A;
 
-            /* accents */
-            --accent: #629924;
-            --accent-hover: #75B32E;
-            --accent-text: #8EDC75;
-            --accent-wash: #2B3524;
-            --danger: #E5484D;
-            --danger-text: #F0A8A8;
-            --danger-wash: #3A2A2A;
+            /* Single High-Contrast Accent */
+            --accent: #5F8E3E;
+            --accent-hover: #6FA449;
+            --accent-subtle: rgba(95, 142, 62, 0.16);
+            --accent-text: #A8E085;
 
-            /* board colors */
+            /* Semantic Colors (toned to sit quietly inside the ramp) */
+            --positive: #4CC38A;
+            --positive-wash: rgba(76, 195, 138, 0.12);
+            --negative: #E5484D;
+            --negative-wash: rgba(229, 72, 77, 0.12);
+
+            /* Chessboard Geometry & Colors */
+            --board-size: 560px;
+            --evalbar-width: 32px;
             --board-light: #F0D9B5;
             --board-dark: #B58863;
-            --hl-select: #1478D2;
-            --hl-last: rgba(155, 199, 0, 0.45);
+            --hl-select: #3B82F6;
+            --hl-last: rgba(168, 224, 133, 0.38);
             --hl-check: #EB2828;
 
-            /* nen affinities */
-            --nen-enhancement: #37D67A;
-            --nen-transmutation: #9B5CFF;
-            --nen-conjuration: #E5484D;
-            --nen-specialization: #3B82F6;
-            --nen-manipulation: #9AA3AD;
-            --nen-emission: #F5C451;
+            /* Spacing Tokens (Strict 4px/8px scale) */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
 
-            /* geometry: 560px board */
-            --board-size: 560px;
-            --evalbar-width: 36px;
+            /* Nested Geometric Radii (inner = outer - padding, no full pills) */
             --r-sm: 4px;
             --r-md: 6px;
-            --r-lg: 10px;
-            --r-pill: 999px;
+            --r-card: 12px;
+            --r-panel: 14px;
 
-            /* fonts */
-            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            /* Fonts: Geist (Not Inter) + JetBrains Mono */
+            --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-            /* motion */
-            --ease: cubic-bezier(0.4, 0, 0.2, 1);
-            --ease-bar: cubic-bezier(0.4, 0, 0.2, 1);
-            --t-fast: 120ms;
-            --t-bar: 250ms;
-            --t-radar: 300ms;
+            /* Calm Micro-transitions (no bouncing springs) */
+            --t-micro: 140ms ease;
+            --t-bar: 220ms cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         :focus-visible {
-            outline: 2px solid #1478D2;
+            outline: 2px solid var(--text-primary);
             outline-offset: 2px;
         }
 
@@ -88,9 +90,11 @@
         }
 
         body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
+            background-color: var(--bg-page);
+            color: var(--text-primary);
             font-family: var(--font-ui);
+            font-size: 13px;
+            line-height: 1.5;
             -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             display: flex;
@@ -99,15 +103,15 @@
             overflow-x: hidden;
         }
 
-        /* Top Header */
+        /* 1. Header (Quiet Chrome, Sentence Case, Standardized Icon Box) */
         .app-bar {
             height: 56px;
-            background-color: var(--bg-secondary);
+            background-color: var(--bg-deep);
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 24px;
+            padding: 0 var(--space-6);
             position: relative;
             z-index: 20;
         }
@@ -115,50 +119,63 @@
         .app-bar-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3);
         }
 
         .knight-tile {
             width: 32px;
             height: 32px;
-            background-color: var(--bg-tertiary);
+            background-color: var(--bg-raised);
             border: 1px solid var(--border);
             border-radius: var(--r-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-bright);
+            color: var(--text-primary);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .app-title-group {
+            display: flex;
+            flex-direction: column;
         }
 
         .wordmark {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-bright);
-            letter-spacing: -0.01em;
-        }
-
-        .badge-nen {
-            background-color: var(--accent-wash);
-            color: var(--accent-text);
-            font-size: 11px;
+            font-size: 15px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 3px 10px;
-            border-radius: var(--r-pill);
-            border: 1px solid rgba(142, 220, 117, 0.2);
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
         }
 
-        .stat-chips {
+        .app-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0;
+        }
+
+        .badge-version {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: var(--r-sm);
+            margin-left: var(--space-2);
+        }
+
+        /* 2. Telemetry Bar (Clean Tabular Numbers, No Bouncing Bars) */
+        .telemetry-strip {
             display: flex;
             align-items: center;
-            background-color: var(--bg-primary);
+            background-color: var(--bg-raised);
             border: 1px solid var(--border);
             border-radius: var(--r-md);
             overflow: hidden;
         }
 
-        .stat-chip {
+        .telemetry-item {
             padding: 6px 14px;
             display: flex;
             flex-direction: column;
@@ -166,7 +183,7 @@
             position: relative;
         }
 
-        .stat-chip:not(:last-child)::after {
+        .telemetry-item:not(:last-child)::after {
             content: "";
             position: absolute;
             right: 0;
@@ -176,55 +193,30 @@
             background-color: var(--border);
         }
 
-        .stat-label {
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+        .telemetry-label {
+            font-size: 11px;
+            font-weight: 500;
             color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            letter-spacing: 0;
         }
 
-        .stat-value {
+        .telemetry-value {
+            font-family: var(--font-mono);
             font-size: 13px;
-            font-weight: 600;
-            color: var(--text-bright);
+            font-weight: 500;
+            color: var(--text-primary);
             font-variant-numeric: tabular-nums;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
-        .eq-bars {
-            display: inline-flex;
-            align-items: flex-end;
-            gap: 2px;
-            height: 9px;
-        }
-
-        .eq-bar {
-            width: 2px;
-            background-color: var(--accent-text);
-            border-radius: 1px;
-            animation: equalize 0.8s ease-in-out infinite alternate;
-        }
-        .eq-bar:nth-child(1) { height: 4px; animation-delay: 0.1s; }
-        .eq-bar:nth-child(2) { height: 9px; animation-delay: 0.3s; }
-        .eq-bar:nth-child(3) { height: 6px; animation-delay: 0.2s; }
-
-        @keyframes equalize {
-            0% { height: 3px; }
-            100% { height: 9px; }
-        }
-
-        /* Main Workspace Container */
+        /* 3. Main Workspace Layout */
         .app-body {
             max-width: 1440px;
             margin: 0 auto;
-            padding: 24px;
+            padding: var(--space-6);
             display: grid;
-            grid-template-columns: calc(var(--board-size) + var(--evalbar-width) + 12px) minmax(420px, 1fr);
-            column-gap: 24px;
+            grid-template-columns: calc(var(--board-size) + var(--evalbar-width) + var(--space-3)) minmax(420px, 1fr);
+            column-gap: var(--space-6);
             align-items: start;
             flex: 1;
             width: 100%;
@@ -234,20 +226,20 @@
         .left-column {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: var(--space-3);
         }
 
         .board-container-row {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3);
             align-items: flex-start;
         }
 
-        /* Authentic Lichess Evaluation Bar */
+        /* Lichess-Grade Evaluation Bar */
         .eval-bar {
             width: var(--evalbar-width);
             height: var(--board-size);
-            background-color: #262421;
+            background-color: var(--bg-card);
             border-radius: var(--r-md);
             border: 1px solid var(--border);
             overflow: hidden;
@@ -255,7 +247,6 @@
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.45);
         }
 
         .eval-bar.flipped {
@@ -263,10 +254,10 @@
         }
 
         .eval-bar-black {
-            background-color: #262421;
+            background-color: #242220;
             width: 100%;
             height: 50%;
-            transition: height var(--t-bar) var(--ease-bar);
+            transition: height var(--t-bar);
             position: relative;
         }
 
@@ -275,55 +266,66 @@
             width: 100%;
             flex: 1;
             position: relative;
-            transition: height var(--t-bar) var(--ease-bar);
+            transition: height var(--t-bar);
         }
 
         .eval-score-badge {
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
-            height: 24px;
+            height: 22px;
             padding: 0 6px;
-            border-radius: var(--r-pill);
+            border-radius: var(--r-sm);
+            font-family: var(--font-mono);
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             font-variant-numeric: tabular-nums;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 5;
-            transition: all var(--t-bar) var(--ease-bar);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            transition: all var(--t-bar);
             white-space: nowrap;
+            border: 1px solid rgba(0, 0, 0, 0.15);
         }
 
         .eval-score-badge.white-win {
-            bottom: 8px;
-            background-color: rgba(255, 255, 255, 0.95);
-            color: #161512;
+            bottom: 6px;
+            background-color: #FFFFFF;
+            color: #12110F;
         }
 
         .eval-score-badge.black-win {
-            top: 8px;
-            background-color: rgba(38, 36, 33, 0.95);
+            top: 6px;
+            background-color: #242220;
             color: #FFFFFF;
         }
 
         .eval-bar.flipped .eval-score-badge.white-win {
-            top: 8px;
+            top: 6px;
             bottom: auto;
         }
 
         .eval-bar.flipped .eval-score-badge.black-win {
-            bottom: 8px;
+            bottom: 6px;
             top: auto;
         }
 
-        /* Chess Board: Enlarged 640px */
+        /* Chess Board */
         .board-wrapper {
             position: relative;
             width: var(--board-size);
             height: var(--board-size);
+        }
+
+        #board-arrows {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+            border-radius: var(--r-md);
         }
 
         .board-grid {
@@ -334,7 +336,7 @@
             grid-template-rows: repeat(8, 1fr);
             border-radius: var(--r-md);
             overflow: hidden;
-            box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+            border: 1px solid var(--border);
             position: relative;
             background-color: var(--board-dark);
         }
@@ -361,13 +363,13 @@
         }
 
         .sq.hl-check {
-            background: radial-gradient(circle, rgba(235, 40, 40, 0.85) 0%, transparent 75%) !important;
+            background-color: rgba(235, 40, 40, 0.55) !important;
         }
 
         .sq-hint-dot::before {
             content: "";
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background-color: rgba(0, 0, 0, 0.28);
             z-index: 3;
@@ -380,7 +382,7 @@
             width: calc(100% - 10px);
             height: calc(100% - 10px);
             border-radius: 50%;
-            border: 6px solid rgba(0, 0, 0, 0.28);
+            border: 5px solid rgba(0, 0, 0, 0.28);
             z-index: 3;
             pointer-events: none;
             position: absolute;
@@ -395,7 +397,6 @@
             cursor: grab;
             user-select: none;
             z-index: 2;
-            transition: transform 0.1s ease;
         }
 
         .piece-img:active {
@@ -405,9 +406,9 @@
         .coord {
             position: absolute;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             pointer-events: none;
-            opacity: 0.8;
+            opacity: 0.85;
             font-family: var(--font-mono);
         }
         .coord-rank { top: 4px; left: 4px; }
@@ -420,92 +421,120 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            background-color: var(--bg-secondary);
+            gap: var(--space-2);
+            background-color: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--r-md);
-            padding: 8px 12px;
+            padding: var(--space-2) var(--space-3);
         }
 
         .btn-group {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: var(--space-2);
         }
 
         button {
             font-family: var(--font-ui);
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 500;
             padding: 6px 12px;
-            border-radius: var(--r-sm);
+            border-radius: var(--r-md);
             border: 1px solid var(--border);
-            background-color: var(--bg-tertiary);
-            color: var(--text-bright);
+            background-color: var(--bg-raised);
+            color: var(--text-primary);
             cursor: pointer;
-            transition: all var(--t-fast) ease;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            transition: background-color var(--t-micro), border-color var(--t-micro);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
 
         button:hover {
-            background-color: var(--bg-raised);
-            border-color: #555;
+            background-color: var(--bg-hover);
+            border-color: var(--border-hover);
         }
 
+        /* One Main Action Button */
         button.primary {
             background-color: var(--accent);
-            border-color: var(--accent-hover);
-            color: #fff;
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            font-weight: 600;
         }
         button.primary:hover {
             background-color: var(--accent-hover);
+        }
+
+        .icon-box {
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+        }
+        button.primary .icon-box {
+            color: #FFFFFF;
         }
 
         /* Right Column Cards */
         .right-column {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: var(--space-4);
         }
 
         .card {
-            background-color: var(--bg-secondary);
+            background-color: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: var(--r-lg);
-            padding: 16px;
+            border-radius: var(--r-card);
+            padding: var(--space-4);
             position: relative;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
         }
 
         .card-header {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-3);
+        }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .card-title {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0;
+        }
+
+        .card-subtitle {
+            font-size: 11px;
             color: var(--text-muted);
         }
 
-        /* Engine Lines */
+        /* Engine Analysis Lines */
         .multipv-list {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: var(--space-2);
         }
 
         .multipv-row {
             border-radius: var(--r-md);
             padding: 8px 10px;
-            background-color: var(--bg-primary);
-            border: 1px solid var(--border-soft);
+            background-color: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .multipv-row.dominant {
@@ -522,100 +551,78 @@
         .multipv-left {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2);
             font-family: var(--font-mono);
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-bright);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
         }
 
         .rank-chip {
-            width: 20px;
-            height: 20px;
-            border-radius: 4px;
-            background-color: var(--bg-tertiary);
-            color: var(--text-bright);
-            font-size: 11px;
-            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-raised);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .score-pill {
-            padding: 2px 8px;
-            border-radius: 6px;
+            padding: 2px 6px;
+            border-radius: var(--r-sm);
+            font-family: var(--font-mono);
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             font-variant-numeric: tabular-nums;
         }
 
         .score-pill.pos {
-            background-color: var(--accent-wash);
-            color: var(--accent-text);
-            border: 1px solid rgba(142, 220, 117, 0.25);
+            background-color: var(--positive-wash);
+            color: var(--positive);
         }
 
         .score-pill.neg {
-            background-color: var(--danger-wash);
-            color: var(--danger-text);
-            border: 1px solid rgba(240, 168, 168, 0.25);
+            background-color: var(--negative-wash);
+            color: var(--negative);
         }
 
         .pv-full-moves {
             font-family: var(--font-mono);
             font-size: 11px;
-            color: var(--text-main);
+            color: var(--text-secondary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            opacity: 0.85;
         }
 
-        /* Nen Persona Card & Radar */
-        .nen-card {
+        /* Playstyle Profile & Hexagon Radar */
+        .radar-card {
             position: relative;
-            overflow: hidden;
         }
 
-        .nen-aura-glow {
-            position: absolute;
-            top: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 240px;
-            height: 240px;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--nen-transmutation) 0%, transparent 70%);
-            filter: blur(40px);
-            opacity: 0.28;
-            pointer-events: none;
-            transition: all 400ms ease;
-            z-index: 0;
-        }
-
-        .nen-radar-wrapper {
-            position: relative;
-            z-index: 1;
+        .radar-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 4px 0 12px 0;
+            margin: var(--space-1) 0 var(--space-3) 0;
         }
 
-        .nen-sliders-list {
+        .sliders-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            position: relative;
-            z-index: 1;
-            margin-bottom: 14px;
+            gap: var(--space-2);
+            margin-bottom: var(--space-3);
         }
 
-        .nen-slider-row {
+        .slider-row {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
 
         .slider-labels-row {
@@ -626,36 +633,35 @@
 
         .slider-left-labels {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            align-items: baseline;
+            gap: var(--space-2);
         }
 
-        .nen-kanji {
-            font-size: 13px;
-            font-weight: 700;
+        .slider-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
         }
 
-        .nen-romaji {
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+        .slider-desc {
+            font-size: 11px;
             color: var(--text-muted);
         }
 
         .slider-val {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-bright);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
             font-variant-numeric: tabular-nums;
         }
 
         input[type="range"] {
             -webkit-appearance: none;
             width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: var(--bg-tertiary);
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bg-deep);
             outline: none;
             cursor: pointer;
         }
@@ -665,23 +671,16 @@
             width: 14px;
             height: 14px;
             border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+            background: #EFE9DE;
+            border: 1px solid rgba(0, 0, 0, 0.4);
             cursor: pointer;
-            transition: transform 0.1s;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
         }
 
         /* Preset Chips */
-        .preset-chips-grid {
+        .preset-grid {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            position: relative;
-            z-index: 1;
+            gap: var(--space-2);
         }
 
         .preset-chip {
@@ -689,26 +688,26 @@
             align-items: center;
             gap: 6px;
             padding: 5px 10px;
-            border-radius: var(--r-pill);
+            border-radius: var(--r-md);
             border: 1px solid var(--border);
-            background-color: transparent;
-            color: var(--text-main);
+            background-color: var(--bg-deep);
+            color: var(--text-secondary);
             font-size: 11px;
             font-weight: 500;
             cursor: pointer;
-            transition: all var(--t-fast) ease;
+            transition: all var(--t-micro);
         }
 
         .preset-chip:hover {
             background-color: var(--bg-raised);
-            border-color: #58544E;
-            color: var(--text-bright);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
         }
 
         .preset-chip.active {
-            border-color: var(--nen-transmutation);
-            background-color: rgba(155, 92, 255, 0.14);
-            color: var(--text-bright);
+            border-color: var(--accent);
+            background-color: var(--accent-subtle);
+            color: var(--text-primary);
             font-weight: 600;
         }
 
@@ -716,35 +715,166 @@
             width: 6px;
             height: 6px;
             border-radius: 50%;
+            background-color: var(--text-muted);
             flex-shrink: 0;
         }
 
-        /* Move History Box */
-        .moves-box {
-            max-height: 140px;
-            overflow-y: auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px;
-            font-family: var(--font-mono);
-            font-size: 12px;
-            padding: 4px;
-            background: var(--bg-primary);
-            border-radius: var(--r-md);
-            border: 1px solid var(--border-soft);
+        .preset-chip.active .affinity-dot {
+            background-color: var(--accent);
         }
 
-        .move-entry {
-            padding: 3px 6px;
-            border-radius: 3px;
+        /* Move History & Analysis Scrubbing */
+        .move-nav-group {
             display: flex;
-            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-1);
+            flex-wrap: wrap;
         }
 
-        .move-entry.latest {
-            background-color: var(--accent-wash);
+        .nav-btn {
+            padding: 3px 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            min-width: 26px;
+            justify-content: center;
+        }
+
+        .nav-btn:disabled,
+        button:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .moves-box {
+            max-height: 168px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 6px;
+            background: var(--bg-deep);
+            border-radius: var(--r-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .moves-empty {
+            color: var(--text-muted);
+            font-family: var(--font-ui);
+            font-size: 11px;
+            padding: 6px 4px;
+        }
+
+        .move-row {
+            display: grid;
+            grid-template-columns: 34px 1fr 1fr;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .move-num {
+            color: var(--text-muted);
+            font-size: 11px;
+            padding-left: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ply-btn {
+            width: 100%;
+            justify-content: space-between;
+            padding: 3px 8px;
+            border-radius: var(--r-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            box-shadow: none;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            min-height: 24px;
+        }
+
+        .ply-btn:hover {
+            background-color: var(--bg-raised);
+            border-color: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .ply-btn.active {
+            background-color: var(--accent-subtle);
+            border-color: rgba(111, 164, 73, 0.35);
             color: var(--accent-text);
-            font-weight: 700;
+            font-weight: 600;
+        }
+
+        .ply-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 0 4px;
+            border-radius: var(--r-sm);
+            line-height: 1.4;
+        }
+
+        .ply-tag.inaccuracy {
+            color: #D4A72C;
+            background-color: rgba(212, 167, 44, 0.14);
+        }
+
+        .ply-tag.mistake {
+            color: #E08B3E;
+            background-color: rgba(224, 139, 62, 0.14);
+        }
+
+        .ply-tag.blunder {
+            color: #E5484D;
+            background-color: rgba(229, 72, 77, 0.16);
+        }
+
+        .eval-graph-wrap {
+            margin-top: var(--space-3);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .eval-graph-box {
+            background-color: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            overflow: hidden;
+            position: relative;
+            height: 72px;
+        }
+
+        #eval-graph {
+            display: block;
+            width: 100%;
+            height: 72px;
+            cursor: pointer;
+        }
+
+        .analysis-summary {
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-secondary);
+            background-color: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-sm);
+            padding: 5px 8px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .analysis-summary.visible {
+            display: block;
         }
 
         /* Status Banner */
@@ -753,20 +883,19 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(22, 21, 18, 0.95);
-            border: 2px solid var(--accent);
-            padding: 16px 28px;
-            border-radius: var(--r-lg);
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #fff;
+            background: rgba(18, 17, 15, 0.96);
+            border: 1px solid var(--accent);
+            padding: 16px 24px;
+            border-radius: var(--r-card);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
             z-index: 100;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.7);
             display: none;
             text-align: center;
         }
 
-        /* Promo Backdrop & Modal */
+        /* Promotion Modal */
         .promo-backdrop {
             display: none;
             position: absolute;
@@ -786,42 +915,41 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: #222;
-            border: 2px solid var(--border);
-            border-radius: var(--r-md);
-            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-card);
+            padding: var(--space-4);
             z-index: 110;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.8);
             text-align: center;
         }
 
         .promo-pieces {
             display: flex;
-            gap: 10px;
-            margin-top: 10px;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
         }
 
         .promo-piece-btn {
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             background-size: contain;
             background-repeat: no-repeat;
             background-position: center;
             cursor: pointer;
             border: 1px solid var(--border);
-            border-radius: 4px;
-            background-color: var(--bg-tertiary);
+            border-radius: var(--r-sm);
+            background-color: var(--bg-raised);
         }
         .promo-piece-btn:hover {
-            background-color: var(--bg-raised);
+            background-color: var(--bg-hover);
             border-color: var(--accent);
         }
 
-        /* Segmented Control for PESTO / NNUE */
+        /* Segmented Control */
         .segmented-control {
             display: flex;
-            background-color: var(--bg-tertiary);
-            border-radius: var(--r-sm);
+            background-color: var(--bg-deep);
+            border-radius: var(--r-md);
             padding: 2px;
             border: 1px solid var(--border);
             gap: 2px;
@@ -832,35 +960,137 @@
             padding: 6px 12px;
             border: none;
             background: transparent;
-            color: var(--text-sub);
+            color: var(--text-secondary);
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 500;
             cursor: pointer;
-            border-radius: 3px;
-            transition: all 150ms ease;
+            border-radius: var(--r-sm);
+            transition: all var(--t-micro);
         }
 
         .segmented-btn.active {
-            background-color: var(--accent);
-            color: #FFFFFF;
+            background-color: var(--bg-raised);
+            color: var(--text-primary);
+            font-weight: 600;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
         .settings-helper-text {
             font-size: 11px;
             color: var(--text-muted);
-            margin-top: 6px;
-            font-style: italic;
+            margin-top: var(--space-1);
         }
 
-        /* Responsive Breakpoints */
+        /* Match Archive & Replay */
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            padding: 8px 10px;
+            border-radius: var(--r-md);
+            background-color: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: background-color var(--t-micro), border-color var(--t-micro);
+            text-align: left;
+            width: 100%;
+        }
+
+        .match-row:hover {
+            background-color: var(--bg-raised);
+            border-color: var(--border-hover);
+        }
+
+        .match-row.active {
+            border-color: var(--accent);
+            background-color: var(--accent-subtle);
+        }
+
+        .match-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .match-players {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .match-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .match-result {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-raised);
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        /* Status Bar Footer */
+        .status-bar {
+            height: 36px;
+            background-color: var(--bg-deep);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .keycaps-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .keycap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            height: 18px;
+            border-radius: var(--r-sm);
+            background-color: var(--bg-raised);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
         @media (max-width: 1279px) {
             :root {
                 --board-size: 480px;
             }
             .app-body {
-                grid-template-columns: calc(var(--board-size) + var(--evalbar-width) + 12px) 1fr;
-                padding: 16px;
-                column-gap: 16px;
+                grid-template-columns: calc(var(--board-size) + var(--evalbar-width) + var(--space-3)) 1fr;
+                padding: var(--space-4);
+                column-gap: var(--space-4);
             }
         }
 
@@ -872,8 +1102,8 @@
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                padding: 12px;
-                gap: 16px;
+                padding: var(--space-3);
+                gap: var(--space-4);
             }
             .left-column {
                 width: 100%;
@@ -884,81 +1114,44 @@
                 max-width: 520px;
             }
         }
-
-        /* Status Bar */
-        .status-bar {
-            height: 32px;
-            background-color: var(--bg-secondary);
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 24px;
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .keycaps-group {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .keycap {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 4px;
-            height: 18px;
-            border-radius: 3px;
-            background-color: var(--bg-tertiary);
-            border: 1px solid var(--border);
-            color: var(--text-bright);
-            font-family: var(--font-mono);
-            font-size: 10px;
-            font-weight: 600;
-            margin-right: 4px;
-        }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
+    <!-- Header: Quiet Chrome, Sentence Case, Clean Wordmark -->
     <header class="app-bar">
         <div class="app-bar-left">
             <div class="knight-tile" title="Chess Engine">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 19H5v-2a4 4 0 0 1 4-4h1V9a4 4 0 0 1 4-4h1a3 3 0 0 1 3 3v2a2 2 0 0 1-2 2h-1v7Z"/>
                     <circle cx="13" cy="9" r="1" fill="currentColor"/>
                 </svg>
             </div>
-            <span class="wordmark">Chess Engine</span>
-            <span class="badge-nen">Style Engine · C++17</span>
+            <div class="app-title-group">
+                <div style="display: flex; align-items: baseline;">
+                    <span class="wordmark">Chess Engine</span>
+                    <span class="badge-version">v3.0 · C++17</span>
+                </div>
+                <span class="app-subtitle">Positional evaluation and playstyle modeling</span>
+            </div>
         </div>
 
-        <div class="stat-chips">
-            <div class="stat-chip">
-                <span class="stat-label">EVAL</span>
-                <span class="stat-value" id="stat-score" style="color: var(--accent-text);">+0.00</span>
+        <div class="telemetry-strip">
+            <div class="telemetry-item">
+                <span class="telemetry-label">Evaluation</span>
+                <span class="telemetry-value" id="stat-score">+0.00</span>
             </div>
-            <div class="stat-chip">
-                <span class="stat-label">DEPTH</span>
-                <span class="stat-value" id="stat-depth">0</span>
+            <div class="telemetry-item">
+                <span class="telemetry-label">Depth</span>
+                <span class="telemetry-value" id="stat-depth">0</span>
             </div>
-            <div class="stat-chip">
-                <span class="stat-label">NODES</span>
-                <span class="stat-value" id="stat-nodes">0</span>
+            <div class="telemetry-item">
+                <span class="telemetry-label">Nodes</span>
+                <span class="telemetry-value" id="stat-nodes">0</span>
             </div>
-            <div class="stat-chip">
-                <span class="stat-label">
-                    NPS
-                    <span class="eq-bars" title="Calculating">
-                        <span class="eq-bar"></span>
-                        <span class="eq-bar"></span>
-                        <span class="eq-bar"></span>
-                    </span>
-                </span>
-                <span class="stat-value" id="stat-nps">0</span>
+            <div class="telemetry-item">
+                <span class="telemetry-label">Speed</span>
+                <span class="telemetry-value" id="stat-nps">0</span>
             </div>
         </div>
     </header>
@@ -968,21 +1161,32 @@
         <!-- Left: Board + Lichess Eval Bar -->
         <div class="left-column">
             <div class="board-container-row">
-                <!-- Lichess-Grade Evaluation Bar -->
+                <!-- Evaluation Bar -->
                 <aside class="eval-bar" id="eval-bar" title="Evaluation">
                     <div class="eval-bar-black" id="eval-bar-black" style="height: 50%;"></div>
                     <div class="eval-bar-white" id="eval-bar-white"></div>
                     <div class="eval-score-badge white-win" id="eval-bar-text">+0.0</div>
                 </aside>
 
-                <!-- Board Wrapper (640px) -->
+                <!-- Board Wrapper -->
                 <div class="board-wrapper">
-                    <div class="board-grid" id="board" aria-label="Chess Board" tabindex="0"></div>
+                    <svg id="board-arrows" viewBox="0 0 800 800" aria-hidden="true">
+                        <defs>
+                            <marker id="arrow-head-best" viewBox="0 0 4 4" markerWidth="3.2" markerHeight="3.6" refX="0" refY="1.8" orient="auto" markerUnits="strokeWidth">
+                                <path d="M 0 0.2 L 3.0 1.8 L 0 3.4 Z" fill="rgba(111, 164, 73, 0.78)"></path>
+                            </marker>
+                            <marker id="arrow-head-alt" viewBox="0 0 4 4" markerWidth="3.2" markerHeight="3.6" refX="0" refY="1.8" orient="auto" markerUnits="strokeWidth">
+                                <path d="M 0 0.2 L 3.0 1.8 L 0 3.4 Z" fill="rgba(170, 163, 152, 0.42)"></path>
+                            </marker>
+                        </defs>
+                        <g id="board-arrows-layer"></g>
+                    </svg>
+                    <div class="board-grid" id="board" aria-label="Chess board" tabindex="0"></div>
 
                     <!-- Promotion Modal & Backdrop -->
                     <div class="promo-backdrop" id="promo-backdrop" onclick="cancelPromotion()"></div>
-                    <div class="promo-modal" id="promo-modal" role="dialog" aria-modal="true" aria-label="Pawn Promotion">
-                        <div style="font-weight:700; color:#fff; font-size:12px; margin-bottom:8px;">PROMOTION</div>
+                    <div class="promo-modal" id="promo-modal" role="dialog" aria-modal="true" aria-label="Pawn promotion">
+                        <div style="font-weight:600; color:var(--text-primary); font-size:12px; margin-bottom:8px;">Pawn promotion</div>
                         <div class="promo-pieces" id="promo-pieces-container"></div>
                     </div>
 
@@ -991,27 +1195,74 @@
                 </div>
             </div>
 
-            <!-- Toolbar -->
+            <!-- Toolbar: Standardized 16px SVG Line Icons, Single Main Action -->
             <div class="board-toolbar">
                 <div class="btn-group">
-                    <button onclick="newGame()">+ New Game</button>
-                    <button onclick="flipBoard()">⇅ Flip</button>
-                    <button onclick="undoMove()">↶ Undo</button>
-                    <button onclick="copyFEN()">⎘ Copy FEN</button>
+                    <button onclick="newGame()">
+                        <span class="icon-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </span>
+                        New game
+                    </button>
+                    <button onclick="flipBoard()">
+                        <span class="icon-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 16 4 4 4-4"></path>
+                                <path d="M7 20V4"></path>
+                                <path d="m21 8-4-4-4 4"></path>
+                                <path d="M17 4v16"></path>
+                            </svg>
+                        </span>
+                        Flip board
+                    </button>
+                    <button onclick="undoMove()">
+                        <span class="icon-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                            </svg>
+                        </span>
+                        Undo move
+                    </button>
+                    <button onclick="copyFEN()">
+                        <span class="icon-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                            </svg>
+                        </span>
+                        Copy FEN
+                    </button>
                 </div>
                 <div class="btn-group">
-                    <button id="btn-toggle-engine" class="primary" onclick="toggleEnginePlay()">Play Engine: ON</button>
+                    <button id="btn-toggle-engine" class="primary" onclick="toggleEnginePlay()">
+                        <span class="icon-box">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                            </svg>
+                        </span>
+                        Play engine: On
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Right: MultiPV, Style Persona & Moves -->
+        <!-- Right Column: Engine Lines, Style Persona & Move History -->
         <div class="right-column">
             <!-- 1. Engine Lines -->
             <section class="card">
                 <div class="card-header">
-                    <span class="card-title">ENGINE LINES</span>
-                    <span style="font-size: 10px; font-weight: 700; color: var(--accent-text);" id="engine-status-tag">READY</span>
+                    <div class="card-title-group">
+                        <span class="card-title">Engine analysis</span>
+                        <span class="card-subtitle">Live multi-variation search</span>
+                    </div>
+                    <div class="btn-group" style="gap: var(--space-2);">
+                        <button type="button" id="btn-toggle-arrows" onclick="toggleArrows()" style="padding: 2px 8px; font-size: 11px;">Arrows: On</button>
+                        <span style="font-size: 11px; font-weight: 500; color: var(--text-secondary);" id="engine-status-tag">Ready</span>
+                    </div>
                 </div>
                 <div class="multipv-list" id="multipv-container">
                     <div class="multipv-row dominant">
@@ -1026,76 +1277,70 @@
                 </div>
             </section>
 
-            <!-- 2. Playstyle Settings Card (Hero Component) -->
-            <section class="card nen-card">
-                <div class="nen-aura-glow" id="nen-aura"></div>
-                <div class="card-header" style="position: relative; z-index: 1;">
-                    <div style="display: flex; align-items: baseline; gap: 8px;">
-                        <span class="card-title">PLAYSTYLE SETTINGS</span>
-                        <span class="card-subtitle" id="nen-persona-subtitle" style="font-size: 11px; color: var(--text-muted);">Balanced Style</span>
+            <!-- 2. Playstyle Profile (The One Bright Moment of Craft) -->
+            <section class="card radar-card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-title">Playstyle profile</span>
+                        <span class="card-subtitle" id="nen-persona-subtitle">Balanced style</span>
                     </div>
-                    <button style="padding: 2px 8px; font-size: 10px;" onclick="resetStyleProfile()">Reset</button>
+                    <button style="padding: 2px 8px; font-size: 11px;" onclick="resetStyleProfile()">Reset</button>
                 </div>
 
-                <!-- 260x260 SVG Hexagon Radar -->
-                <div class="nen-radar-wrapper">
-                    <svg width="260" height="260" viewBox="0 0 260 260">
+                <!-- 280x260 Precision SVG Hexagon Radar -->
+                <div class="radar-wrapper">
+                    <svg width="280" height="260" viewBox="0 0 280 260">
                         <defs>
                             <radialGradient id="hexFillGrad" cx="50%" cy="50%" r="50%">
-                                <stop id="hex-grad-stop0" offset="0%" stop-color="#3B82F6" stop-opacity="0.45"/>
-                                <stop id="hex-grad-stop1" offset="100%" stop-color="#3B82F6" stop-opacity="0.12"/>
+                                <stop id="hex-grad-stop0" offset="0%" stop-color="#5F8E3E" stop-opacity="0.32"/>
+                                <stop id="hex-grad-stop1" offset="100%" stop-color="#5F8E3E" stop-opacity="0.08"/>
                             </radialGradient>
                         </defs>
 
-                        <!-- Background Concentric Rings (Center = 130, 130) -->
-                        <polygon points="130,110 147.3,120 147.3,140 130,150 112.7,140 112.7,120" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-                        <polygon points="130,85 168.9,107.5 168.9,152.5 130,175 91.1,152.5 91.1,107.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-                        <polygon points="130,60 190.6,95 190.6,165 130,200 69.4,165 69.4,95" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-                        <polygon points="130,38 209.7,84 209.7,176 130,222 50.3,176 50.3,84" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+                        <!-- Background Concentric Rings (Center = 140, 130) -->
+                        <polygon points="140.0,110.0 157.3,120.0 157.3,140.0 140.0,150.0 122.7,140.0 122.7,120.0" fill="none" stroke="rgba(239, 233, 222, 0.06)" stroke-width="1"/>
+                        <polygon points="140.0,88.0 176.4,109.0 176.4,151.0 140.0,172.0 103.6,151.0 103.6,109.0" fill="none" stroke="rgba(239, 233, 222, 0.08)" stroke-width="1"/>
+                        <polygon points="140.0,66.0 195.4,98.0 195.4,162.0 140.0,194.0 84.6,162.0 84.6,98.0" fill="none" stroke="rgba(239, 233, 222, 0.08)" stroke-width="1"/>
+                        <polygon points="140.0,44.0 214.5,87.0 214.5,173.0 140.0,216.0 65.5,173.0 65.5,87.0" fill="none" stroke="rgba(239, 233, 222, 0.14)" stroke-width="1"/>
 
                         <!-- Radial Spokes -->
-                        <line x1="130" y1="130" x2="130" y2="38" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                        <line x1="130" y1="130" x2="209.7" y2="84" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                        <line x1="130" y1="130" x2="209.7" y2="176" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                        <line x1="130" y1="130" x2="130" y2="222" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                        <line x1="130" y1="130" x2="50.3" y2="176" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                        <line x1="130" y1="130" x2="50.3" y2="84" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="140" y2="44" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="214.5" y2="87" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="214.5" y2="173" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="140" y2="216" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="65.5" y2="173" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
+                        <line x1="140" y1="130" x2="65.5" y2="87" stroke="rgba(239, 233, 222, 0.1)" stroke-width="1"/>
 
-                        <!-- Morphing Style Radar Polygon -->
-                        <polygon id="radar-val-poly" points="130,84 170,107 170,153 130,176 90,153 90,107"
-                                 fill="url(#hexFillGrad)" stroke="#3B82F6" stroke-width="2" style="transition: all 250ms ease;"/>
+                        <!-- Dynamic Morphing Radar Polygon -->
+                        <polygon id="radar-val-poly" points="140,87 177,108 177,152 140,173 103,152 103,108"
+                                 fill="url(#hexFillGrad)" stroke="#5F8E3E" stroke-width="1.75" style="transition: all var(--t-bar);"/>
 
-                        <!-- Vertex Dots -->
-                        <circle id="dot-calculation" cx="130" cy="84" r="3.5" fill="#fff" stroke="#3B82F6" stroke-width="2"/>
-                        <circle id="dot-aggression" cx="170" cy="107" r="3.5" fill="#fff" stroke="#9B5CFF" stroke-width="2"/>
-                        <circle id="dot-structure" cx="170" cy="153" r="3.5" fill="#fff" stroke="#F59E0B" stroke-width="2"/>
-                        <circle id="dot-creativity" cx="130" cy="176" r="3.5" fill="#fff" stroke="#06B6D4" stroke-width="2"/>
-                        <circle id="dot-defense" cx="90" cy="153" r="3.5" fill="#fff" stroke="#10B981" stroke-width="2"/>
-                        <circle id="dot-activity" cx="90" cy="107" r="3.5" fill="#fff" stroke="#EF4444" stroke-width="2"/>
+                        <!-- Vertex Indicator Dots -->
+                        <circle id="dot-calculation" cx="140" cy="87" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
+                        <circle id="dot-aggression" cx="177" cy="108" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
+                        <circle id="dot-structure" cx="177" cy="152" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
+                        <circle id="dot-creativity" cx="140" cy="173" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
+                        <circle id="dot-defense" cx="103" cy="152" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
+                        <circle id="dot-activity" cx="103" cy="108" r="3" fill="#EFE9DE" stroke="#5F8E3E" stroke-width="1.5"/>
 
-                        <!-- Chess Playstyle Axis Labels -->
-                        <text x="130" y="22" text-anchor="middle" fill="#3B82F6" font-size="9.5" font-weight="700">CALCULATION</text>
-
-                        <text x="214" y="84" text-anchor="start" fill="#9B5CFF" font-size="9" font-weight="700">AGGRESSION</text>
-
-                        <text x="214" y="180" text-anchor="start" fill="#F59E0B" font-size="9" font-weight="700">STRUCTURE</text>
-
-                        <text x="130" y="244" text-anchor="middle" fill="#06B6D4" font-size="9.5" font-weight="700">CREATIVITY</text>
-
-                        <text x="46" y="180" text-anchor="end" fill="#10B981" font-size="9" font-weight="700">DEFENSE</text>
-
-                        <text x="46" y="84" text-anchor="end" fill="#EF4444" font-size="9" font-weight="700">ACTIVITY</text>
+                        <!-- Axis Labels (Quiet Secondary Typography, Sentence Case) -->
+                        <text x="140" y="24" text-anchor="middle" fill="#AAA398" font-size="10" font-weight="500">Calculation</text>
+                        <text x="222" y="87" text-anchor="start" fill="#AAA398" font-size="10" font-weight="500">Aggression</text>
+                        <text x="222" y="177" text-anchor="start" fill="#AAA398" font-size="10" font-weight="500">Structure</text>
+                        <text x="140" y="240" text-anchor="middle" fill="#AAA398" font-size="10" font-weight="500">Creativity</text>
+                        <text x="58" y="177" text-anchor="end" fill="#AAA398" font-size="10" font-weight="500">Defense</text>
+                        <text x="58" y="87" text-anchor="end" fill="#AAA398" font-size="10" font-weight="500">Activity</text>
                     </svg>
                 </div>
 
-                <!-- 6 Continuous Playstyle Sliders -->
-                <div class="nen-sliders-list">
+                <!-- 6 Continuous Style Sliders -->
+                <div class="sliders-list">
                     <!-- Calculation -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #3B82F6;">CALCULATION</span>
-                                <span class="nen-romaji">Material & Precision</span>
+                                <span class="slider-title">Calculation</span>
+                                <span class="slider-desc">Material & tactical precision</span>
                             </div>
                             <span class="slider-val" id="val-calculation">50%</span>
                         </div>
@@ -1103,11 +1348,11 @@
                     </div>
 
                     <!-- Aggression -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #9B5CFF;">AGGRESSION</span>
-                                <span class="nen-romaji">King Attacks & Sacrifices</span>
+                                <span class="slider-title">Aggression</span>
+                                <span class="slider-desc">King attacks & sacrifices</span>
                             </div>
                             <span class="slider-val" id="val-aggression">50%</span>
                         </div>
@@ -1115,11 +1360,11 @@
                     </div>
 
                     <!-- Structure -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #F59E0B;">STRUCTURE</span>
-                                <span class="nen-romaji">Pawn Chains & Outposts</span>
+                                <span class="slider-title">Structure</span>
+                                <span class="slider-desc">Pawn chains & outposts</span>
                             </div>
                             <span class="slider-val" id="val-structure">50%</span>
                         </div>
@@ -1127,11 +1372,11 @@
                     </div>
 
                     <!-- Creativity -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #06B6D4;">CREATIVITY</span>
-                                <span class="nen-romaji">Imbalance & Dynamics</span>
+                                <span class="slider-title">Creativity</span>
+                                <span class="slider-desc">Imbalance & dynamic play</span>
                             </div>
                             <span class="slider-val" id="val-creativity">50%</span>
                         </div>
@@ -1139,11 +1384,11 @@
                     </div>
 
                     <!-- Defense -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #10B981;">DEFENSE</span>
-                                <span class="nen-romaji">King Safety & Control</span>
+                                <span class="slider-title">Defense</span>
+                                <span class="slider-desc">King safety & prophylaxis</span>
                             </div>
                             <span class="slider-val" id="val-defense">50%</span>
                         </div>
@@ -1151,11 +1396,11 @@
                     </div>
 
                     <!-- Activity -->
-                    <div class="nen-slider-row">
+                    <div class="slider-row">
                         <div class="slider-labels-row">
                             <div class="slider-left-labels">
-                                <span class="nen-kanji" style="color: #EF4444;">ACTIVITY</span>
-                                <span class="nen-romaji">Piece Mobility & Open Files</span>
+                                <span class="slider-title">Activity</span>
+                                <span class="slider-desc">Piece mobility & open files</span>
                             </div>
                             <span class="slider-val" id="val-activity">50%</span>
                         </div>
@@ -1163,34 +1408,34 @@
                     </div>
                 </div>
 
-                <!-- Prime-Era GM Preset Chips -->
-                <div class="preset-chips-grid">
+                <!-- Grandmaster Presets (Nested Radii, Quiet Palette) -->
+                <div class="preset-grid">
                     <button class="preset-chip" onclick="applyPreset('Tal')">
-                        <span class="affinity-dot" style="background: #9B5CFF;"></span>
+                        <span class="affinity-dot"></span>
                         Mikhail Tal
                     </button>
                     <button class="preset-chip" onclick="applyPreset('Petrosian')">
-                        <span class="affinity-dot" style="background: #10B981;"></span>
+                        <span class="affinity-dot"></span>
                         Tigran Petrosian
                     </button>
                     <button class="preset-chip" onclick="applyPreset('Karpov')">
-                        <span class="affinity-dot" style="background: #F59E0B;"></span>
+                        <span class="affinity-dot"></span>
                         Anatoly Karpov
                     </button>
                     <button class="preset-chip" onclick="applyPreset('Morphy')">
-                        <span class="affinity-dot" style="background: #EF4444;"></span>
+                        <span class="affinity-dot"></span>
                         Paul Morphy
                     </button>
                     <button class="preset-chip" onclick="applyPreset('Kasparov')">
-                        <span class="affinity-dot" style="background: #3B82F6;"></span>
+                        <span class="affinity-dot"></span>
                         Garry Kasparov
                     </button>
                     <button class="preset-chip" onclick="applyPreset('Carlsen')">
-                        <span class="affinity-dot" style="background: #06B6D4;"></span>
+                        <span class="affinity-dot"></span>
                         Magnus Carlsen
                     </button>
                     <button class="preset-chip active" onclick="applyPreset('Balanced')">
-                        <span class="affinity-dot" style="background: var(--text-muted);"></span>
+                        <span class="affinity-dot"></span>
                         Balanced
                     </button>
                 </div>
@@ -1198,33 +1443,66 @@
 
             <!-- 3. Move History -->
             <section class="card">
-                <div class="card-header">
-                    <span class="card-title">MOVES</span>
+                <div class="card-header" style="align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+                    <div class="card-title-group">
+                        <span class="card-title">Move history</span>
+                        <span class="card-subtitle" id="move-history-subtitle">Ply 0 / 0</span>
+                    </div>
+                    <div class="move-nav-group">
+                        <button type="button" class="nav-btn" id="btn-nav-start" onclick="gotoPly(0)" title="First position (Home)">|&lt;</button>
+                        <button type="button" class="nav-btn" id="btn-nav-prev" onclick="gotoPly(currentViewPly - 1)" title="Previous move (Left)">&lt;</button>
+                        <button type="button" class="nav-btn" id="btn-nav-next" onclick="gotoPly(currentViewPly + 1)" title="Next move (Right)">&gt;</button>
+                        <button type="button" class="nav-btn" id="btn-nav-end" onclick="gotoPly(gameMoves.length)" title="Latest position (End)">&gt;|</button>
+                        <button type="button" id="btn-analyze-game" onclick="analyzeCurrentGame()" style="padding: 3px 10px; font-size: 11px;">Analyze game</button>
+                    </div>
                 </div>
                 <div class="moves-box" id="moves-box"></div>
+                <div class="eval-graph-wrap">
+                    <div class="eval-graph-box">
+                        <svg id="eval-graph" viewBox="0 0 400 72" preserveAspectRatio="none" aria-label="Game evaluation advantage graph"></svg>
+                    </div>
+                    <div class="analysis-summary" id="analysis-summary"></div>
+                </div>
             </section>
 
-            <!-- 4. Settings & Position Setup -->
+            <!-- 4. Position & Settings -->
             <section class="card">
                 <div class="card-header">
-                    <span class="card-title">SETTINGS & POSITION</span>
+                    <div class="card-title-group">
+                        <span class="card-title">Position and settings</span>
+                        <span class="card-subtitle">Engine model and custom setup</span>
+                    </div>
                 </div>
-                <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; flex-direction: column; gap: var(--space-3);">
                     <div>
-                        <div style="font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px;">EVALUATION ENGINE</div>
+                        <div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Evaluation model</div>
                         <div class="segmented-control" id="nnue-segmented">
-                            <button type="button" class="segmented-btn active" id="btn-eval-pesto" onclick="setEvalEngine(false)">PESTO (Classical)</button>
-                            <button type="button" class="segmented-btn" id="btn-eval-nnue" onclick="setEvalEngine(true)">NNUE</button>
+                            <button type="button" class="segmented-btn active" id="btn-eval-pesto" onclick="setEvalEngine(false)">Classical (PeSTO)</button>
+                            <button type="button" class="segmented-btn" id="btn-eval-nnue" onclick="setEvalEngine(true)">Neural (NNUE v3)</button>
                         </div>
-                        <div class="settings-helper-text">Changing a playstyle slider switches to Classical automatically</div>
+                        <div class="settings-helper-text">Moving a playstyle slider activates classical mode automatically</div>
                     </div>
                     <div>
-                        <div style="font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px;">LOAD CUSTOM FEN</div>
-                        <div style="display: flex; gap: 6px;">
-                            <input type="text" id="custom-fen-input" placeholder="paste FEN string..." style="flex: 1; padding: 6px 8px; font-size: 11px; font-family: var(--font-mono); background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: var(--r-sm); color: #fff;">
-                            <button type="button" onclick="loadCustomFEN()" style="padding: 6px 12px; font-size: 11px;">Load</button>
+                        <div style="font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Load custom FEN</div>
+                        <div style="display: flex; gap: var(--space-2);">
+                            <input type="text" id="custom-fen-input" placeholder="Paste FEN string here" style="flex: 1; padding: 6px 10px; font-size: 11px; font-family: var(--font-mono); background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text-primary);">
+                            <button type="button" onclick="loadCustomFEN()" style="padding: 6px 14px; font-size: 11px;">Load</button>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- 5. Match Archive (Recorded Engine Games) -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-title">Match archive</span>
+                        <span class="card-subtitle">Recorded games vs Stockfish & PeSTO</span>
+                    </div>
+                    <button type="button" style="padding: 2px 8px; font-size: 11px;" onclick="loadMatchArchive()">Refresh</button>
+                </div>
+                <div class="match-list" id="match-list">
+                    <div style="font-size: 11px; color: var(--text-muted);">Loading recorded matches...</div>
                 </div>
             </section>
         </div>
@@ -1232,12 +1510,13 @@
 
     <!-- Bottom Status Bar -->
     <footer class="status-bar">
-        <span>Local engine · 100% Native C++ (PeSTO + NNUE)</span>
+        <span>C++17 Bitboard Engine · Classical PeSTO & NEON NNUE</span>
         <div class="keycaps-group">
-            <span><span class="keycap">F</span>flip</span>
-            <span><span class="keycap">U</span>undo</span>
-            <span><span class="keycap">N</span>new game</span>
-            <span><span class="keycap">Space</span>play engine</span>
+            <span><span class="keycap">&larr;/&rarr;</span>Step</span>
+            <span><span class="keycap">F</span>Flip</span>
+            <span><span class="keycap">U</span>Undo</span>
+            <span><span class="keycap">N</span>New game</span>
+            <span><span class="keycap">Space</span>Play engine</span>
         </div>
     </footer>
 
@@ -1253,6 +1532,8 @@
             legalMoves: []
         };
         let gameMoves = [];
+        let gameSanMoves = [];
+        let currentViewPly = 0;
         let isFlipped = false;
         let selectedSquare = null;
         let legalTargets = [];
@@ -1261,6 +1542,16 @@
         let playerColor = 'w';
         let pendingPromotion = null;
         let multiPVLines = {};
+        let showArrows = true;
+
+        // Game Analysis State
+        let gameAnalysis = null;
+        let gameAnalysisSummary = null;
+        let isAnalyzingGame = false;
+
+        // Match Archive State
+        let archivedMatches = [];
+        let activeMatchId = null;
 
         // Playstyle Profile
         let styleProfile = {
@@ -1274,14 +1565,89 @@
         let currentPreset = 'Balanced';
 
         const PRESETS = {
-            'Tal':       { calculation: 61, aggression: 56, structure: 43, creativity: 79, defense: 62, activity: 80 },
-            'Petrosian': { calculation: 31, aggression: 25, structure: 95, creativity: 25, defense: 95, activity: 25 },
-            'Karpov':    { calculation: 25, aggression: 31, structure: 85, creativity: 63, defense: 93, activity: 64 },
-            'Morphy':    { calculation: 95, aggression: 95, structure: 25, creativity: 95, defense: 25, activity: 95 },
-            'Kasparov':  { calculation: 49, aggression: 48, structure: 65, creativity: 56, defense: 92, activity: 69 },
-            'Carlsen':   { calculation: 54, aggression: 43, structure: 27, creativity: 43, defense: 70, activity: 78 },
+            'Tal':       { calculation: 56, aggression: 57, structure: 42, creativity: 75, defense: 56, activity: 87 },
+            'Petrosian': { calculation: 25, aggression: 25, structure: 95, creativity: 25, defense: 91, activity: 25 },
+            'Karpov':    { calculation: 30, aggression: 34, structure: 85, creativity: 51, defense: 95, activity: 60 },
+            'Morphy':    { calculation: 95, aggression: 95, structure: 25, creativity: 95, defense: 25, activity: 87 },
+            'Kasparov':  { calculation: 47, aggression: 48, structure: 66, creativity: 65, defense: 76, activity: 58 },
+            'Carlsen':   { calculation: 52, aggression: 48, structure: 42, creativity: 62, defense: 69, activity: 95 },
             'Balanced':  { calculation: 50, aggression: 50, structure: 50, creativity: 50, defense: 50, activity: 50 }
         };
+
+        function movesEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+            for (let i = 0; i < a.length; i++) {
+                if (a[i] !== b[i]) return false;
+            }
+            return true;
+        }
+
+        function getAnalysisMap() {
+            const map = Object.create(null);
+            if (!Array.isArray(gameAnalysis)) return map;
+            for (const item of gameAnalysis) {
+                if (item && typeof item.ply === 'number') {
+                    map[item.ply] = item;
+                }
+            }
+            return map;
+        }
+
+        function applyServerState(data) {
+            if (!data || !data.state) return;
+            const nextMoves = Array.isArray(data.moves) ? data.moves : [];
+            const rawSan = Array.isArray(data.sanMoves) ? data.sanMoves : [];
+            const sameLine = movesEqual(gameMoves, nextMoves);
+
+            if (!sameLine) {
+                gameAnalysis = null;
+                gameAnalysisSummary = null;
+            }
+
+            gameState = data.state;
+            gameMoves = nextMoves;
+            gameSanMoves = nextMoves.map((m, idx) => rawSan[idx] || m);
+
+            if (typeof data.viewPly === 'number') {
+                currentViewPly = Math.max(0, Math.min(gameMoves.length, data.viewPly));
+            } else {
+                currentViewPly = gameMoves.length;
+            }
+
+            if (currentViewPly > 0 && gameMoves[currentViewPly - 1]) {
+                const lm = gameMoves[currentViewPly - 1];
+                lastMove = { from: lm.slice(0, 2), to: lm.slice(2, 4) };
+            } else {
+                lastMove = null;
+            }
+
+            selectedSquare = null;
+            legalTargets = [];
+
+            renderBoard();
+            updateMovesBox();
+            renderEvalGraph();
+            renderAnalysisSummary();
+            renderBoardArrows();
+
+            if (gameAnalysis) {
+                const byPly = getAnalysisMap();
+                const entry = byPly[currentViewPly];
+                if (entry) {
+                    const score = entry.scoreType === 'mate' ? entry.mateVal : entry.scoreWhiteCp;
+                    if (typeof score === 'number') {
+                        updateEvalBar(score, entry.scoreType || 'cp');
+                    }
+                }
+            }
+        }
+
+        function canInteractOnBoard() {
+            if (gameState.mate || gameState.stalemate) return false;
+            if (currentViewPly < gameMoves.length) return true;
+            if (!playAgainstEngine) return true;
+            return gameState.side === playerColor;
+        }
 
         // Initialize Board Matrix from FEN
         function fenToBoard(fen) {
@@ -1331,12 +1697,97 @@
             return null;
         }
 
+        function parseUciSquares(uci) {
+            if (!uci || typeof uci !== 'string' || uci.length < 4) return null;
+            const fromCol = uci.charCodeAt(0) - 97;
+            const fromRank = parseInt(uci[1], 10);
+            const toCol = uci.charCodeAt(2) - 97;
+            const toRank = parseInt(uci[3], 10);
+            if (
+                fromCol < 0 || fromCol > 7 || toCol < 0 || toCol > 7 ||
+                isNaN(fromRank) || isNaN(toRank) ||
+                fromRank < 1 || fromRank > 8 || toRank < 1 || toRank > 8
+            ) {
+                return null;
+            }
+            return { fromCol, fromRank, toCol, toRank };
+        }
+
+        function squareToSvgCenter(col, rank) {
+            const visCol = isFlipped ? (7 - col) : col;
+            const visRow = isFlipped ? (rank - 1) : (8 - rank);
+            return {
+                x: visCol * 100 + 50,
+                y: visRow * 100 + 50
+            };
+        }
+
+        function drawArrowOnLayer(layer, uciMove, strokeColor, strokeWidth, markerId, headLen) {
+            const sq = parseUciSquares(uciMove);
+            if (!sq) return;
+            const start = squareToSvgCenter(sq.fromCol, sq.fromRank);
+            const end = squareToSvgCenter(sq.toCol, sq.toRank);
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 1) return;
+
+            const ux = dx / len;
+            const uy = dy / len;
+            const startPad = 10;
+            const endPad = headLen;
+
+            const x1 = start.x + ux * startPad;
+            const y1 = start.y + uy * startPad;
+            const x2 = end.x - ux * endPad;
+            const y2 = end.y - uy * endPad;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1.toFixed(1));
+            line.setAttribute('y1', y1.toFixed(1));
+            line.setAttribute('x2', x2.toFixed(1));
+            line.setAttribute('y2', y2.toFixed(1));
+            line.setAttribute('stroke', strokeColor);
+            line.setAttribute('stroke-width', String(strokeWidth));
+            line.setAttribute('stroke-linecap', 'butt');
+            line.setAttribute('marker-end', `url(#${markerId})`);
+            layer.appendChild(line);
+        }
+
+        function renderBoardArrows() {
+            const layer = document.getElementById('board-arrows-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+
+            if (!showArrows || gameState.mate || gameState.stalemate) return;
+
+            const line1 = multiPVLines['1'];
+            const line2 = multiPVLines['2'];
+            const bestMove = line1 && line1.pv ? line1.pv.trim().split(/\s+/)[0] : '';
+            const altMove = line2 && line2.pv ? line2.pv.trim().split(/\s+/)[0] : '';
+
+            if (altMove && altMove !== bestMove) {
+                drawArrowOnLayer(layer, altMove, 'rgba(170, 163, 152, 0.42)', 10, 'arrow-head-alt', 30);
+            }
+            if (bestMove) {
+                drawArrowOnLayer(layer, bestMove, 'rgba(111, 164, 73, 0.78)', 14, 'arrow-head-best', 42);
+            }
+        }
+
+        function toggleArrows() {
+            showArrows = !showArrows;
+            const btn = document.getElementById('btn-toggle-arrows');
+            if (btn) btn.textContent = showArrows ? 'Arrows: On' : 'Arrows: Off';
+            renderBoardArrows();
+        }
+
         function renderBoard() {
             const boardEl = document.getElementById('board');
             boardEl.innerHTML = '';
 
             const boardMatrix = fenToBoard(gameState.fen);
             const inCheckSquare = gameState.check ? getKingSquare(boardMatrix, gameState.side) : null;
+            const allowInteraction = canInteractOnBoard();
 
             for (let r = 0; r < 8; r++) {
                 for (let f = 0; f < 8; f++) {
@@ -1376,7 +1827,7 @@
                         img.className = 'piece-img';
                         img.src = getPieceImage(piece.piece, piece.color);
 
-                        const canDrag = (piece.color === gameState.side && (!playAgainstEngine || gameState.side === playerColor));
+                        const canDrag = allowInteraction && (piece.color === gameState.side);
                         img.draggable = canDrag;
                         if (canDrag) {
                             img.ondragstart = (e) => {
@@ -1396,6 +1847,7 @@
                     };
                     sqEl.ondrop = (e) => {
                         e.preventDefault();
+                        if (!canInteractOnBoard()) return;
                         const from = e.dataTransfer.getData('text/plain');
                         if (!from || from === squareCoord) return;
                         const matchingMoves = (gameState.legalMoves || []).filter(m => m.startsWith(from) && m.slice(2, 4) === squareCoord);
@@ -1411,7 +1863,7 @@
                         }
                     };
 
-                    // Rank & File coordinate markings
+                    // Coordinates
                     if (col === (isFlipped ? 7 : 0)) {
                         const rankLabel = document.createElement('span');
                         rankLabel.className = 'coord coord-rank';
@@ -1434,8 +1886,7 @@
         }
 
         function onSquareClick(coord) {
-            if (gameState.mate || gameState.stalemate) return;
-            if (playAgainstEngine && gameState.side !== playerColor) return;
+            if (!canInteractOnBoard()) return;
 
             if (selectedSquare === null) {
                 const piece = getPieceAt(coord);
@@ -1479,20 +1930,28 @@
 
         async function executeMove(uciMove) {
             try {
+                const branchFromPly = currentViewPly;
+                const payload = branchFromPly < gameMoves.length
+                    ? { move: uciMove, fromPly: branchFromPly }
+                    : { move: uciMove };
+
                 lastMove = { from: uciMove.slice(0, 2), to: uciMove.slice(2, 4) };
                 renderBoard();
+
+                multiPVLines = {};
+                renderMultiPV();
+                renderBoardArrows();
 
                 const res = await fetch('/api/move', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ move: uciMove })
+                    body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (data.ok && data.state) {
-                    gameState = data.state;
-                    gameMoves = data.moves || [];
-                    renderBoard();
-                    updateMovesBox();
+                    activeMatchId = null;
+                    renderMatchList();
+                    applyServerState(data);
                 }
             } catch (e) {
                 console.error("Execute move failed:", e);
@@ -1545,44 +2004,378 @@
             const banner = document.getElementById('game-status-banner');
             if (gameState.mate) {
                 const winner = gameState.side === 'w' ? 'Black' : 'White';
-                banner.textContent = `Checkmate! ${winner} Wins.`;
+                banner.textContent = `Checkmate — ${winner} wins.`;
                 banner.style.display = 'block';
             } else if (gameState.stalemate) {
-                banner.textContent = 'Draw by Stalemate';
+                banner.textContent = 'Draw by stalemate.';
                 banner.style.display = 'block';
             } else {
                 banner.style.display = 'none';
             }
         }
 
-        function updateMovesBox() {
-            const box = document.getElementById('moves-box');
-            box.innerHTML = '';
+        async function gotoPly(ply) {
+            const clamped = Math.max(0, Math.min(gameMoves.length, ply));
+            if (clamped === currentViewPly) return;
+            try {
+                multiPVLines = {};
+                renderMultiPV();
+                renderBoardArrows();
 
-            for (let i = 0; i < gameMoves.length; i += 2) {
-                const entry = document.createElement('div');
-                entry.className = `move-entry ${i >= gameMoves.length - 2 ? 'latest' : ''}`;
-                entry.innerHTML = `
-                    <span>${Math.floor(i / 2) + 1}. ${gameMoves[i]}</span>
-                    <span>${gameMoves[i + 1] || ''}</span>
-                `;
-                box.appendChild(entry);
+                const res = await fetch('/api/goto_ply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ply: clamped })
+                });
+                const data = await res.json();
+                if (data.ok && data.state) {
+                    applyServerState(data);
+                }
+            } catch (e) {
+                console.error("gotoPly failed:", e);
             }
-            box.scrollTop = box.scrollHeight;
         }
 
-        // Lichess Evaluation Bar Updates
+        function createPlyButton(plyIndex, label, analysisEntry) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ply-btn' + (currentViewPly === plyIndex ? ' active' : '');
+            btn.onclick = () => gotoPly(plyIndex);
+
+            const moveText = document.createElement('span');
+            moveText.textContent = label;
+            btn.appendChild(moveText);
+
+            if (analysisEntry && analysisEntry.tag) {
+                const tag = analysisEntry.tag;
+                const badgeMap = { inaccuracy: '?!', mistake: '?', blunder: '??' };
+                const badgeText = badgeMap[tag];
+                if (badgeText) {
+                    const tagEl = document.createElement('span');
+                    tagEl.className = `ply-tag ${tag}`;
+                    tagEl.textContent = badgeText;
+                    btn.appendChild(tagEl);
+                }
+                const parts = [];
+                const tagLabel = tag.charAt(0).toUpperCase() + tag.slice(1);
+                parts.push(tagLabel);
+                if (typeof analysisEntry.cpLoss === 'number') {
+                    parts.push(`${analysisEntry.cpLoss} cp loss`);
+                }
+                if (analysisEntry.bestSan || analysisEntry.bestMove) {
+                    parts.push(`Best: ${analysisEntry.bestSan || analysisEntry.bestMove}`);
+                }
+                btn.title = parts.join(' · ');
+            }
+
+            return btn;
+        }
+
+        function updateMovesBox() {
+            const box = document.getElementById('moves-box');
+            const subtitle = document.getElementById('move-history-subtitle');
+            if (subtitle) {
+                subtitle.textContent = `Ply ${currentViewPly} / ${gameMoves.length}`;
+            }
+
+            const btnStart = document.getElementById('btn-nav-start');
+            const btnPrev = document.getElementById('btn-nav-prev');
+            const btnNext = document.getElementById('btn-nav-next');
+            const btnEnd = document.getElementById('btn-nav-end');
+            const btnAnalyze = document.getElementById('btn-analyze-game');
+
+            if (btnStart) btnStart.disabled = currentViewPly <= 0;
+            if (btnPrev) btnPrev.disabled = currentViewPly <= 0;
+            if (btnNext) btnNext.disabled = currentViewPly >= gameMoves.length;
+            if (btnEnd) btnEnd.disabled = currentViewPly >= gameMoves.length;
+            if (btnAnalyze) btnAnalyze.disabled = isAnalyzingGame || gameMoves.length === 0;
+
+            box.innerHTML = '';
+            if (gameMoves.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'moves-empty';
+                empty.textContent = 'No moves played yet';
+                box.appendChild(empty);
+                return;
+            }
+
+            const byPly = getAnalysisMap();
+            for (let i = 0; i < gameMoves.length; i += 2) {
+                const row = document.createElement('div');
+                row.className = 'move-row';
+
+                const num = document.createElement('span');
+                num.className = 'move-num';
+                num.textContent = `${Math.floor(i / 2) + 1}.`;
+                row.appendChild(num);
+
+                const whiteLabel = gameSanMoves[i] || gameMoves[i];
+                row.appendChild(createPlyButton(i + 1, whiteLabel, byPly[i + 1]));
+
+                if (i + 1 < gameMoves.length) {
+                    const blackLabel = gameSanMoves[i + 1] || gameMoves[i + 1];
+                    row.appendChild(createPlyButton(i + 2, blackLabel, byPly[i + 2]));
+                } else {
+                    const spacer = document.createElement('span');
+                    row.appendChild(spacer);
+                }
+
+                box.appendChild(row);
+            }
+
+            if (currentViewPly === 0) {
+                box.scrollTop = 0;
+            } else {
+                const activeBtn = box.querySelector('.ply-btn.active');
+                if (activeBtn) {
+                    activeBtn.scrollIntoView({ block: 'nearest' });
+                } else {
+                    box.scrollTop = box.scrollHeight;
+                }
+            }
+        }
+
+        async function analyzeCurrentGame() {
+            if (isAnalyzingGame || gameMoves.length === 0) return;
+            const btn = document.getElementById('btn-analyze-game');
+            isAnalyzingGame = true;
+            if (btn) {
+                btn.textContent = 'Analyzing...';
+                btn.disabled = true;
+            }
+
+            try {
+                const res = await fetch('/api/analyze_game', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ moves: gameMoves })
+                });
+                const data = await res.json();
+                if (data.ok && Array.isArray(data.analysis)) {
+                    gameAnalysis = data.analysis;
+                    gameAnalysisSummary = data.summary || null;
+                    updateMovesBox();
+                    renderEvalGraph();
+                    renderAnalysisSummary();
+                }
+            } catch (e) {
+                console.error("Analyze game failed:", e);
+            } finally {
+                isAnalyzingGame = false;
+                if (btn) {
+                    btn.textContent = 'Analyze game';
+                    btn.disabled = gameMoves.length === 0;
+                }
+            }
+        }
+
+        function renderAnalysisSummary() {
+            const el = document.getElementById('analysis-summary');
+            if (!el) return;
+            if (!gameAnalysisSummary) {
+                el.textContent = '';
+                el.classList.remove('visible');
+                return;
+            }
+            const s = gameAnalysisSummary;
+            el.textContent =
+                `White: ${s.whiteAcpl} ACPL · ${s.whiteBlunder}?? · ${s.whiteMistake}? · ${s.whiteInacc}?!` +
+                `  |  ` +
+                `Black: ${s.blackAcpl} ACPL · ${s.blackBlunder}?? · ${s.blackMistake}? · ${s.blackInacc}?!`;
+            el.classList.add('visible');
+        }
+
+        function renderEvalGraph() {
+            const svg = document.getElementById('eval-graph');
+            if (!svg) return;
+            svg.innerHTML = '';
+
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const W = 400;
+            const H = 72;
+            const midY = H / 2;
+
+            // Center baseline hairline
+            const baseLine = document.createElementNS(svgNS, 'line');
+            baseLine.setAttribute('x1', '0');
+            baseLine.setAttribute('y1', String(midY));
+            baseLine.setAttribute('x2', String(W));
+            baseLine.setAttribute('y2', String(midY));
+            baseLine.setAttribute('stroke', 'rgba(239, 233, 222, 0.18)');
+            baseLine.setAttribute('stroke-width', '1');
+            svg.appendChild(baseLine);
+
+            if (!Array.isArray(gameAnalysis) || gameAnalysis.length === 0) {
+                if (gameMoves.length > 0) {
+                    const cursorX = (currentViewPly / gameMoves.length) * W;
+                    const cursor = document.createElementNS(svgNS, 'line');
+                    cursor.setAttribute('x1', cursorX.toFixed(1));
+                    cursor.setAttribute('y1', '0');
+                    cursor.setAttribute('x2', cursorX.toFixed(1));
+                    cursor.setAttribute('y2', String(H));
+                    cursor.setAttribute('stroke', '#6FA449');
+                    cursor.setAttribute('stroke-width', '1.5');
+                    svg.appendChild(cursor);
+                }
+                const hint = document.createElementNS(svgNS, 'text');
+                hint.setAttribute('x', String(W / 2));
+                hint.setAttribute('y', String(midY - 8));
+                hint.setAttribute('text-anchor', 'middle');
+                hint.setAttribute('fill', '#8A847A');
+                hint.setAttribute('font-size', '10');
+                hint.setAttribute('font-family', 'Geist, sans-serif');
+                hint.textContent = gameMoves.length > 0
+                    ? 'Click Analyze game to plot evaluation'
+                    : 'Play or load a game to plot evaluation';
+                svg.appendChild(hint);
+                return;
+            }
+
+            const byPly = getAnalysisMap();
+            let maxPly = gameMoves.length;
+            for (const item of gameAnalysis) {
+                if (item && typeof item.ply === 'number' && item.ply > maxPly) {
+                    maxPly = item.ply;
+                }
+            }
+            if (maxPly <= 0) return;
+
+            const defs = document.createElementNS(svgNS, 'defs');
+            const clipWhite = document.createElementNS(svgNS, 'clipPath');
+            clipWhite.setAttribute('id', 'eval-clip-white');
+            const rectWhite = document.createElementNS(svgNS, 'rect');
+            rectWhite.setAttribute('x', '0');
+            rectWhite.setAttribute('y', '0');
+            rectWhite.setAttribute('width', String(W));
+            rectWhite.setAttribute('height', String(midY));
+            clipWhite.appendChild(rectWhite);
+
+            const clipBlack = document.createElementNS(svgNS, 'clipPath');
+            clipBlack.setAttribute('id', 'eval-clip-black');
+            const rectBlack = document.createElementNS(svgNS, 'rect');
+            rectBlack.setAttribute('x', '0');
+            rectBlack.setAttribute('y', String(midY));
+            rectBlack.setAttribute('width', String(W));
+            rectBlack.setAttribute('height', String(midY));
+            clipBlack.appendChild(rectBlack);
+
+            defs.appendChild(clipWhite);
+            defs.appendChild(clipBlack);
+            svg.appendChild(defs);
+
+            const coords = [];
+            let lastWinPct = 50;
+            for (let p = 0; p <= maxPly; p++) {
+                const entry = byPly[p];
+                let winPct = p === 0 ? 50 : lastWinPct;
+                if (entry && typeof entry.winPctWhite === 'number') {
+                    winPct = Math.max(0, Math.min(100, entry.winPctWhite));
+                }
+                lastWinPct = winPct;
+                const x = (p / maxPly) * W;
+                const y = H - (winPct / 100) * H;
+                coords.push({ ply: p, x, y, entry });
+            }
+
+            const curvePts = coords.map(pt => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
+            const areaPts = `0,${midY} ${curvePts} ${W},${midY}`;
+
+            const whiteArea = document.createElementNS(svgNS, 'polygon');
+            whiteArea.setAttribute('points', areaPts);
+            whiteArea.setAttribute('fill', 'rgba(239, 233, 222, 0.72)');
+            whiteArea.setAttribute('clip-path', 'url(#eval-clip-white)');
+            svg.appendChild(whiteArea);
+
+            const blackArea = document.createElementNS(svgNS, 'polygon');
+            blackArea.setAttribute('points', areaPts);
+            blackArea.setAttribute('fill', '#12110F');
+            blackArea.setAttribute('clip-path', 'url(#eval-clip-black)');
+            svg.appendChild(blackArea);
+
+            // Re-draw crisp center line above fills
+            const centerLine = document.createElementNS(svgNS, 'line');
+            centerLine.setAttribute('x1', '0');
+            centerLine.setAttribute('y1', String(midY));
+            centerLine.setAttribute('x2', String(W));
+            centerLine.setAttribute('y2', String(midY));
+            centerLine.setAttribute('stroke', 'rgba(239, 233, 222, 0.22)');
+            centerLine.setAttribute('stroke-width', '1');
+            svg.appendChild(centerLine);
+
+            const curve = document.createElementNS(svgNS, 'polyline');
+            curve.setAttribute('points', curvePts);
+            curve.setAttribute('fill', 'none');
+            curve.setAttribute('stroke', 'rgba(239, 233, 222, 0.55)');
+            curve.setAttribute('stroke-width', '1.25');
+            svg.appendChild(curve);
+
+            // Classification dots for blunders / mistakes / inaccuracies
+            const tagColors = {
+                blunder: '#E5484D',
+                mistake: '#E08B3E',
+                inaccuracy: '#D4A72C'
+            };
+            const tagRadius = {
+                blunder: '3',
+                mistake: '2.5',
+                inaccuracy: '2'
+            };
+            for (const pt of coords) {
+                if (pt.entry && pt.entry.tag && tagColors[pt.entry.tag]) {
+                    const dot = document.createElementNS(svgNS, 'circle');
+                    dot.setAttribute('cx', pt.x.toFixed(1));
+                    dot.setAttribute('cy', pt.y.toFixed(1));
+                    dot.setAttribute('r', tagRadius[pt.entry.tag]);
+                    dot.setAttribute('fill', tagColors[pt.entry.tag]);
+                    svg.appendChild(dot);
+                }
+            }
+
+            // Active ply vertical cursor
+            const clampedView = Math.max(0, Math.min(maxPly, currentViewPly));
+            const curPt = coords[clampedView];
+            if (curPt) {
+                const cursorLine = document.createElementNS(svgNS, 'line');
+                cursorLine.setAttribute('x1', curPt.x.toFixed(1));
+                cursorLine.setAttribute('y1', '0');
+                cursorLine.setAttribute('x2', curPt.x.toFixed(1));
+                cursorLine.setAttribute('y2', String(H));
+                cursorLine.setAttribute('stroke', '#6FA449');
+                cursorLine.setAttribute('stroke-width', '1.5');
+                svg.appendChild(cursorLine);
+
+                const curDot = document.createElementNS(svgNS, 'circle');
+                curDot.setAttribute('cx', curPt.x.toFixed(1));
+                curDot.setAttribute('cy', curPt.y.toFixed(1));
+                curDot.setAttribute('r', '3.2');
+                curDot.setAttribute('fill', '#A8E085');
+                curDot.setAttribute('stroke', '#12110F');
+                curDot.setAttribute('stroke-width', '1');
+                svg.appendChild(curDot);
+            }
+        }
+
+        function onEvalGraphClick(event) {
+            if (gameMoves.length === 0) return;
+            const svg = document.getElementById('eval-graph');
+            if (!svg) return;
+            const rect = svg.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+            const targetPly = Math.round(ratio * gameMoves.length);
+            gotoPly(targetPly);
+        }
+
+        // Evaluation Bar Updates
         function updateEvalBar(score, type) {
             let winPercent = 50;
             if (type === 'mate') {
                 winPercent = score > 0 ? 100 : 0;
             } else {
-                // Smooth Lichess winning chance sigmoid
                 winPercent = 50 + 50 * (2 / (1 + Math.exp(-0.003682 * score)) - 1);
             }
             winPercent = Math.max(3, Math.min(97, winPercent));
 
-            const evalBarEl = document.getElementById('eval-bar');
             const blackBar = document.getElementById('eval-bar-black');
             const scoreBadge = document.getElementById('eval-bar-text');
 
@@ -1600,7 +2393,6 @@
             scoreBadge.textContent = txt;
             document.getElementById('stat-score').textContent = txt;
 
-            // Positioning score badge inside winning territory
             if (score >= 0) {
                 scoreBadge.className = 'eval-score-badge white-win';
             } else {
@@ -1613,7 +2405,25 @@
             const container = document.getElementById('multipv-container');
             container.innerHTML = '';
 
-            const keys = Object.keys(multiPVLines).sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
+            const keys = Object.keys(multiPVLines).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+            if (keys.length === 0) {
+                const emptyRow = document.createElement('div');
+                emptyRow.className = 'multipv-row dominant';
+                const statusLabel = (gameState.mate || gameState.stalemate)
+                    ? 'Game over'
+                    : 'Waiting for engine lines';
+                emptyRow.innerHTML = `
+                    <div class="multipv-main">
+                        <div class="multipv-left">
+                            <span class="rank-chip">1</span>
+                            <span style="color: var(--text-muted);">${statusLabel}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(emptyRow);
+                return;
+            }
+
             for (const k of keys) {
                 const line = multiPVLines[k];
                 const row = document.createElement('div');
@@ -1641,18 +2451,11 @@
             }
         }
 
-        // SVG Nen Hexagon Radar & Sliders
+        // Hexagon Radar & Sliders
         function updateRadarUI() {
-            const cx = 130, cy = 130, maxR = 92;
+            const cx = 140, cy = 130, maxR = 86;
             const degToRad = Math.PI / 180;
 
-            // Vertices order (Clockwise from top):
-            // 0: Calculation (Top: -90 deg) -> Blue #3B82F6
-            // 1: Aggression (Top-Right: -30 deg) -> Purple #9B5CFF
-            // 2: Structure (Bottom-Right: 30 deg) -> Amber #F59E0B
-            // 3: Creativity (Bottom: 90 deg) -> Cyan #06B6D4
-            // 4: Defense (Bottom-Left: 150 deg) -> Green #10B981
-            // 5: Activity (Top-Left: 210 deg) -> Red #EF4444
             const angles = [-90, -30, 30, 90, 150, 210];
             const ids = [
                 'calculation',
@@ -1662,7 +2465,6 @@
                 'defense',
                 'activity'
             ];
-            const traitColors = ['#3B82F6', '#9B5CFF', '#F59E0B', '#06B6D4', '#10B981', '#EF4444'];
             const traitLabels = ['Calculation', 'Aggression', 'Structure', 'Creativity', 'Defense', 'Activity'];
 
             const vals = ids.map(id => {
@@ -1680,50 +2482,35 @@
                 const y = cy + r * Math.sin(rad);
                 points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
 
-                // Update vertex dot
                 const dot = document.getElementById(`dot-${ids[i]}`);
                 if (dot) {
                     dot.setAttribute('cx', x.toFixed(1));
                     dot.setAttribute('cy', y.toFixed(1));
                 }
 
-                // Update slider and label
                 const slider = document.getElementById(`slider-${ids[i]}`);
                 const label = document.getElementById(`val-${ids[i]}`);
                 if (slider) slider.value = vals[i];
                 if (label) label.textContent = `${vals[i]}%`;
             }
 
-            // Dominant Trait Styling
             const maxVal = Math.max(...vals);
             const maxIdx = vals.indexOf(maxVal);
             const allEqual = vals.every(v => v === vals[0]);
-            const dominantColor = allEqual ? '#3B82F6' : traitColors[maxIdx];
 
             const poly = document.getElementById('radar-val-poly');
             if (poly) {
                 poly.setAttribute('points', points.join(' '));
-                poly.setAttribute('stroke', dominantColor);
-            }
-
-            const stop0 = document.getElementById('hex-grad-stop0');
-            const stop1 = document.getElementById('hex-grad-stop1');
-            if (stop0) stop0.setAttribute('stop-color', dominantColor);
-            if (stop1) stop1.setAttribute('stop-color', dominantColor);
-
-            const aura = document.getElementById('nen-aura');
-            if (aura) {
-                aura.style.background = `radial-gradient(circle, ${dominantColor} 0%, transparent 70%)`;
             }
 
             const subtitle = document.getElementById('nen-persona-subtitle');
             if (subtitle) {
                 if (currentPreset === 'Balanced' && allEqual) {
-                    subtitle.textContent = 'Balanced Style';
+                    subtitle.textContent = 'Balanced style';
                 } else if (currentPreset && currentPreset !== 'Custom') {
-                    subtitle.textContent = `${currentPreset} Style · ${traitLabels[maxIdx]}`;
+                    subtitle.textContent = `${currentPreset} style · ${traitLabels[maxIdx]}`;
                 } else {
-                    subtitle.textContent = `Custom Style · ${traitLabels[maxIdx]}`;
+                    subtitle.textContent = `Custom style · ${traitLabels[maxIdx]}`;
                 }
             }
         }
@@ -1818,15 +2605,13 @@
                 });
                 const data = await res.json();
                 if (data.ok && data.state) {
-                    gameState = data.state;
-                    gameMoves = data.moves || [];
-                    selectedSquare = null;
-                    legalTargets = [];
-                    lastMove = null;
+                    activeMatchId = null;
+                    renderMatchList();
+                    gameAnalysis = null;
+                    gameAnalysisSummary = null;
                     multiPVLines = {};
-                    document.getElementById('multipv-container').innerHTML = '';
-                    renderBoard();
-                    updateMovesBox();
+                    renderMultiPV();
+                    applyServerState(data);
                     input.value = '';
                 } else {
                     alert("Invalid FEN: " + (data.error || "failed to load"));
@@ -1839,11 +2624,16 @@
         // Action Handlers
         async function newGame() {
             try {
+                activeMatchId = null;
+                renderMatchList();
+                gameAnalysis = null;
+                gameAnalysisSummary = null;
                 selectedSquare = null;
                 legalTargets = [];
                 lastMove = null;
                 multiPVLines = {};
-                document.getElementById('multipv-container').innerHTML = '';
+                renderMultiPV();
+                renderBoardArrows();
                 document.getElementById('promo-modal').style.display = 'none';
                 const backdrop = document.getElementById('promo-backdrop');
                 if (backdrop) backdrop.style.display = 'none';
@@ -1852,10 +2642,7 @@
                 const res = await fetch('/api/newgame', { method: 'POST' });
                 const data = await res.json();
                 if (data.ok && data.state) {
-                    gameState = data.state;
-                    gameMoves = data.moves || [];
-                    renderBoard();
-                    updateMovesBox();
+                    applyServerState(data);
                 }
             } catch (e) {
                 console.error("New game failed:", e);
@@ -1868,6 +2655,7 @@
             if (isFlipped) evalBar.classList.add('flipped');
             else evalBar.classList.remove('flipped');
             renderBoard();
+            renderBoardArrows();
         }
 
         async function undoMove() {
@@ -1875,12 +2663,13 @@
                 const res = await fetch('/api/undo', { method: 'POST' });
                 const data = await res.json();
                 if (data.ok && data.state) {
-                    gameState = data.state;
-                    gameMoves = data.moves || [];
-                    selectedSquare = null;
-                    legalTargets = [];
-                    renderBoard();
-                    updateMovesBox();
+                    activeMatchId = null;
+                    renderMatchList();
+                    gameAnalysis = null;
+                    gameAnalysisSummary = null;
+                    multiPVLines = {};
+                    renderMultiPV();
+                    applyServerState(data);
                 }
             } catch (e) {
                 console.error("Undo failed:", e);
@@ -1891,16 +2680,36 @@
             navigator.clipboard.writeText(gameState.fen);
         }
 
-        async function toggleEnginePlay() {
-            playAgainstEngine = !playAgainstEngine;
+        function updateEnginePlayButton() {
             const btn = document.getElementById('btn-toggle-engine');
+            if (!btn) return;
             if (playAgainstEngine) {
                 btn.className = 'primary';
-                btn.textContent = 'Play Engine: ON';
+                btn.innerHTML = `
+                    <span class="icon-box">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                        </svg>
+                    </span>
+                    Play engine: On
+                `;
             } else {
                 btn.className = '';
-                btn.textContent = 'Play Engine: OFF';
+                btn.innerHTML = `
+                    <span class="icon-box">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="4" height="16" x="6" y="4"></rect>
+                            <rect width="4" height="16" x="14" y="4"></rect>
+                        </svg>
+                    </span>
+                    Play engine: Off
+                `;
             }
+        }
+
+        async function setEnginePlay(enabled) {
+            playAgainstEngine = !!enabled;
+            updateEnginePlayButton();
             await fetch('/api/settings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1908,10 +2717,13 @@
             });
         }
 
-        // Keyboard Shortcuts
+        async function toggleEnginePlay() {
+            await setEnginePlay(!playAgainstEngine);
+        }
+
+        // Global Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            const k = e.key.toLowerCase();
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
             if (e.key === 'Escape') {
                 const modal = document.getElementById('promo-modal');
                 if (modal && modal.style.display === 'block') {
@@ -1919,6 +2731,27 @@
                     return;
                 }
             }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                gotoPly(currentViewPly - 1);
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                gotoPly(currentViewPly + 1);
+                return;
+            }
+            if (e.key === 'Home' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                gotoPly(0);
+                return;
+            }
+            if (e.key === 'End' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                gotoPly(gameMoves.length);
+                return;
+            }
+            const k = e.key.toLowerCase();
             if (k === 'f') flipBoard();
             else if (k === 'u') undoMove();
             else if (k === 'n') newGame();
@@ -1933,8 +2766,6 @@
         sse.onmessage = (event) => {
             const data = JSON.parse(event.data);
             if (data.type === 'state') {
-                gameState = data.state;
-                gameMoves = data.moves || [];
                 if (data.defaultOptions && data.defaultOptions.useNNUE !== undefined) {
                     updateNNUESegmented(data.defaultOptions.useNNUE);
                 }
@@ -1945,41 +2776,45 @@
                     updateRadarUI();
                     highlightActivePreset(currentPreset);
                 }
-                renderBoard();
-                updateMovesBox();
+                applyServerState(data);
             } else if (data.type === 'options' || data.type === 'settings') {
                 if (data.defaultOptions && data.defaultOptions.useNNUE !== undefined) {
                     updateNNUESegmented(data.defaultOptions.useNNUE);
                 }
             } else if (data.type === 'lines_reset') {
                 multiPVLines = {};
-                document.getElementById('multipv-container').innerHTML = '';
+                renderMultiPV();
+                renderBoardArrows();
             } else if (data.type === 'info') {
-                document.getElementById('engine-status-tag').textContent = "SEARCHING";
+                document.getElementById('engine-status-tag').textContent = "Searching";
                 document.getElementById('engine-status-tag').style.color = "var(--accent-text)";
                 const info = data.info;
                 if (info.depth) document.getElementById('stat-depth').textContent = info.depth;
-                if (info.nodes) document.getElementById('stat-nodes').textContent = (info.nodes > 1000000 ? (info.nodes/1000000).toFixed(2) + 'M' : info.nodes);
-                if (info.nps) document.getElementById('stat-nps').textContent = (info.nps > 1000000 ? (info.nps/1000000).toFixed(1) + 'M' : (info.nps/1000).toFixed(0) + 'k');
+                if (info.nodes) document.getElementById('stat-nodes').textContent = (info.nodes > 1000000 ? (info.nodes / 1000000).toFixed(2) + 'M' : info.nodes);
+                if (info.nps) document.getElementById('stat-nps').textContent = (info.nps > 1000000 ? (info.nps / 1000000).toFixed(1) + 'M' : (info.nps / 1000).toFixed(0) + 'k');
 
                 if (info.multipv !== undefined) {
                     multiPVLines[info.multipv] = info;
                     renderMultiPV();
+                    renderBoardArrows();
+                } else if (info.pv) {
+                    multiPVLines['1'] = info;
+                    renderMultiPV();
+                    renderBoardArrows();
                 }
 
                 if (info.score !== undefined && (info.multipv === undefined || info.multipv === 1)) {
-                    // Filter out volatile sub-millisecond shallow depths (< 6) to prevent eval bar twitching
                     if (!info.depth || info.depth >= 6) {
                         updateEvalBar(info.score, info.scoreType);
                     }
                 }
             } else if (data.type === 'bestmove') {
-                document.getElementById('engine-status-tag').textContent = "READY";
-                document.getElementById('engine-status-tag').style.color = "var(--accent-text)";
-                // Ensure latest authoritative score is locked in
+                document.getElementById('engine-status-tag').textContent = "Ready";
+                document.getElementById('engine-status-tag').style.color = "var(--text-secondary)";
                 if (multiPVLines['1'] && multiPVLines['1'].score !== undefined) {
                     updateEvalBar(multiPVLines['1'].score, multiPVLines['1'].scoreType);
                 }
+                renderBoardArrows();
             } else if (data.type === 'style' || data.type === 'nen') {
                 styleProfile = data.profile;
                 currentPreset = data.preset;
@@ -1988,9 +2823,102 @@
             }
         };
 
-        // Initial Load
+        // Match Archive (Unified with Analysis Board)
+        function renderMatchList() {
+            const listEl = document.getElementById('match-list');
+            if (!listEl) return;
+            if (!Array.isArray(archivedMatches) || archivedMatches.length === 0) return;
+
+            listEl.innerHTML = '';
+            archivedMatches.forEach((m) => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'match-row' + (activeMatchId === m.id ? ' active' : '');
+                row.onclick = () => selectArchivedMatch(m.id);
+                row.innerHTML = `
+                    <div class="match-info">
+                        <span class="match-players">${m.white} vs ${m.black}</span>
+                        <span class="match-meta">${m.opening} · ${m.plies} plies</span>
+                    </div>
+                    <span class="match-result">${m.result}</span>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        async function loadMatchArchive() {
+            const listEl = document.getElementById('match-list');
+            try {
+                const res = await fetch('/api/matches');
+                const data = await res.json();
+                if (!data.ok || !Array.isArray(data.matches) || data.matches.length === 0) {
+                    archivedMatches = [];
+                    listEl.innerHTML = '<div style="font-size: 11px; color: var(--text-muted);">No recorded matches found in data/matches/</div>';
+                    return;
+                }
+                archivedMatches = data.matches;
+                renderMatchList();
+            } catch (e) {
+                listEl.innerHTML = '<div style="font-size: 11px; color: var(--negative);">Failed to load matches</div>';
+            }
+        }
+
+        async function selectArchivedMatch(id) {
+            const match = archivedMatches.find(m => m.id === id);
+            if (!match) return;
+
+            if (playAgainstEngine) {
+                await setEnginePlay(false);
+            }
+
+            activeMatchId = match.id;
+            renderMatchList();
+            gameAnalysis = null;
+            gameAnalysisSummary = null;
+            multiPVLines = {};
+            renderMultiPV();
+            renderBoardArrows();
+
+            try {
+                const res = await fetch('/api/load_moves', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ moves: match.uciMoves, ply: match.uciMoves.length })
+                });
+                const data = await res.json();
+                if (data.ok && data.state) {
+                    applyServerState(data);
+                }
+            } catch (e) {
+                console.error("Failed to load archived match:", e);
+            }
+        }
+
+        async function loadInitialState() {
+            try {
+                const res = await fetch('/api/state');
+                const data = await res.json();
+                if (data.ok && data.state) {
+                    applyServerState(data);
+                }
+            } catch (e) {
+                console.error("Initial state fetch failed:", e);
+            }
+        }
+
+        // Event Bindings & Initial Load
+        const evalGraphEl = document.getElementById('eval-graph');
+        if (evalGraphEl) {
+            evalGraphEl.addEventListener('click', onEvalGraphClick);
+        }
+
         renderBoard();
+        updateMovesBox();
+        renderEvalGraph();
+        renderBoardArrows();
         updateRadarUI();
+        loadMatchArchive();
+        loadInitialState();
     </script>
 </body>
 </html>
