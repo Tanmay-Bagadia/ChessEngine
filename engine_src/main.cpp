@@ -12,7 +12,7 @@ int main() {
     init_sliders();
     init_evaluation();
     init_nnue();
-    init_tt(16);
+    init_tt(64);
 
     uci_loop();
 

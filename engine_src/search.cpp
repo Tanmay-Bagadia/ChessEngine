@@ -11,14 +11,14 @@
 #include <cmath>
 #include <vector>
 
-// ===== Transposition Table =====
+// ===== Transposition Table (2-Bucket: depth/age preferred + always-replace) =====
 
-static std::vector<TTEntry> tt_table;
+static std::vector<TTBucket> tt_table;
 static size_t tt_mask = 0;
 
 void init_tt(size_t mb) {
     size_t bytes = mb * 1024 * 1024;
-    size_t count = bytes / sizeof(TTEntry);
+    size_t count = bytes / sizeof(TTBucket);
     size_t size = 1;
     while ((size << 1) <= count) size <<= 1;
     tt_table.resize(size);
@@ -27,7 +27,7 @@ void init_tt(size_t mb) {
 }
 
 void clear_tt() {
-    std::memset(tt_table.data(), 0, tt_table.size() * sizeof(TTEntry));
+    std::memset(tt_table.data(), 0, tt_table.size() * sizeof(TTBucket));
 }
 
 void age_tt() {
@@ -36,37 +36,64 @@ void age_tt() {
 
 static inline TTEntry* tt_probe(U64 hash) {
     if (tt_table.empty()) return nullptr;
-    return &tt_table[hash & tt_mask];
+    TTBucket &bucket = tt_table[hash & tt_mask];
+    if (bucket.slots[0].hash == hash) return &bucket.slots[0];
+    if (bucket.slots[1].hash == hash) return &bucket.slots[1];
+    return nullptr;
 }
 
 static inline void tt_store(U64 hash, Move best_move, int score, int depth, TTFlag flag, int ply, uint8_t age) {
     if (tt_table.empty()) return;
-    TTEntry &entry = tt_table[hash & tt_mask];
+    TTBucket &bucket = tt_table[hash & tt_mask];
 
     // Adjust mate scores relative to root
     if (score > MATE_SCORE - MAX_PLY) score += ply;
     else if (score < -MATE_SCORE + MAX_PLY) score -= ply;
 
-    bool replace = false;
-    if (entry.hash != hash) {
-        replace = true;
-    } else if (entry.age != age) {
-        replace = true; // Old entry from previous search
-    } else if (depth >= entry.depth) {
-        replace = true;
-    } else if (flag == TT_EXACT) {
-        replace = true;
+    TTEntry &s0 = bucket.slots[0];
+    TTEntry &s1 = bucket.slots[1];
+
+    if (s0.hash == hash) {
+        if (s0.age != age || depth >= s0.depth || flag == TT_EXACT) {
+            s0.best_move = best_move ? best_move : s0.best_move;
+            s0.score = (int32_t)score;
+            s0.depth = (int8_t)depth;
+            s0.flag = flag;
+            s0.age = age;
+        } else if (best_move) {
+            s0.best_move = best_move;
+        }
+        return;
     }
 
-    if (replace) {
-        entry.hash = hash;
-        entry.best_move = best_move ? best_move : ((entry.hash == hash) ? entry.best_move : 0);
-        entry.score = (int32_t)score;
-        entry.depth = (int8_t)depth;
-        entry.flag = flag;
-        entry.age = age;
-    } else if (best_move) {
-        entry.best_move = best_move;
+    if (s1.hash == hash) {
+        if (s1.age != age || depth >= s1.depth || flag == TT_EXACT) {
+            s1.best_move = best_move ? best_move : s1.best_move;
+            s1.score = (int32_t)score;
+            s1.depth = (int8_t)depth;
+            s1.flag = flag;
+            s1.age = age;
+        } else if (best_move) {
+            s1.best_move = best_move;
+        }
+        return;
+    }
+
+    if (s0.hash == 0 || s0.age != age || depth >= s0.depth) {
+        if (s0.hash != 0) s1 = s0;
+        s0.hash = hash;
+        s0.best_move = best_move;
+        s0.score = (int32_t)score;
+        s0.depth = (int8_t)depth;
+        s0.flag = flag;
+        s0.age = age;
+    } else {
+        s1.hash = hash;
+        s1.best_move = best_move;
+        s1.score = (int32_t)score;
+        s1.depth = (int8_t)depth;
+        s1.flag = flag;
+        s1.age = age;
     }
 }
 
@@ -75,6 +102,26 @@ static inline void tt_store(U64 hash, Move best_move, int score, int depth, TTFl
 int64_t get_time_ms() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// ===== LMR Table & History Helper =====
+
+static int LMR_TABLE[64][64];
+static bool lmr_initialized = false;
+
+static void init_lmr_table() {
+    if (lmr_initialized) return;
+    for (int d = 1; d < 64; d++) {
+        for (int m = 1; m < 64; m++) {
+            LMR_TABLE[d][m] = std::max(0, (int)(0.5 + std::log((double)d) * std::log((double)m) / 2.65));
+        }
+    }
+    lmr_initialized = true;
+}
+
+static inline void update_history(int &entry, int bonus) {
+    int clamped = std::clamp(bonus, -16384, 16384);
+    entry += clamped - entry * std::abs(clamped) / 16384;
 }
 
 // ===== Move ordering =====
@@ -88,7 +135,7 @@ static const int MVV_LVA[6][6] = {
     { 605, 604, 603, 602, 601, 600 },
 };
 
-static int score_move(Move m, const Position &pos, const SearchInfo &info, int ply, Move hash_move) {
+static int score_move(Move m, Position &pos, const SearchInfo &info, int ply, Move hash_move) {
     if (m == hash_move) return 100000;
 
     int flag = get_flag(m);
@@ -96,13 +143,13 @@ static int score_move(Move m, const Position &pos, const SearchInfo &info, int p
     int to = get_to(m);
     int side = pos.side_to_move;
 
-    // Captures: MVV-LVA
+    // Captures: fast SEE bypass when victim >= attacker, full SEE only when needed
     if (flag & 4) {
         int attacker = find_piece_at(pos, side, from);
         int victim = (flag == EP_CAPTURE) ? PAWN : find_piece_at(pos, side ^ 1, to);
-        if (attacker >= 0 && victim >= 0)
-            return MVV_LVA[victim][attacker] + 50000;
-        return 50000;
+        int mvv = (attacker >= 0 && victim >= 0) ? MVV_LVA[victim][attacker] : 0;
+        if (victim >= attacker) return mvv + 50000;
+        return (see(pos, m) >= 0) ? (mvv + 50000) : (mvv - 50000);
     }
 
     // Promotions
@@ -124,12 +171,11 @@ static int score_move(Move m, const Position &pos, const SearchInfo &info, int p
     }
 
     // History heuristic (clamped)
-    return std::min(info.history[side][from][to], 30000);
+    return std::clamp(info.history[side][from][to], -30000, 30000);
 }
 
 // Insertion sort: efficient for nearly-sorted arrays (which move lists tend to be)
-static void sort_moves(MoveList &ml, const Position &pos, const SearchInfo &info, int ply, Move hash_move) {
-    int scores[256];
+static void sort_moves(MoveList &ml, Position &pos, const SearchInfo &info, int ply, Move hash_move, int scores[256]) {
     for (int i = 0; i < ml.size(); i++)
         scores[i] = score_move(ml[i], pos, info, ply, hash_move);
 
@@ -174,12 +220,73 @@ static bool is_repetition(const SearchInfo &info, U64 hash) {
     return false;
 }
 
+// ===== Lazy NNUE Accumulator Helpers =====
+
+static inline int search_eval(const Position &pos, SearchInfo &info, int ply) {
+    if (!get_use_nnue() || !is_nnue_loaded())
+        return evaluate(pos);
+    if (ply < 0 || ply >= MAX_PLY + 4)
+        return evaluate_nnue_position(pos);
+    if (info.acc_valid[ply])
+        return evaluate_nnue(pos, info.acc_stack[ply]);
+
+    int p = ply - 1;
+    while (p > 0 && !info.acc_valid[p])
+        p--;
+
+    bool needs_refresh = !info.acc_valid[p] || (ply - p > 4);
+    if (!needs_refresh) {
+        for (int k = p + 1; k <= ply; k++) {
+            const NNUEDelta &d = info.acc_delta[k];
+            if (d.piece == KING &&
+                get_king_state(d.from, d.us) != get_king_state(d.to, d.us)) {
+                needs_refresh = true;
+                break;
+            }
+        }
+    }
+
+    if (needs_refresh) {
+        refresh_accumulator(pos, info.acc_stack[ply]);
+        info.acc_valid[ply] = true;
+    } else {
+        for (int k = p + 1; k <= ply; k++) {
+            std::memcpy(&info.acc_stack[k], &info.acc_stack[k - 1], sizeof(Accumulator));
+            nnue_apply_delta(info.acc_stack[k].values, info.acc_delta[k]);
+            info.acc_valid[k] = true;
+        }
+    }
+    return evaluate_nnue(pos, info.acc_stack[ply]);
+}
+
+static inline void prepare_nnue_delta(const Position &pos, Move m, int next_ply, SearchInfo &info) {
+    if (!get_use_nnue() || next_ply >= MAX_PLY + 4)
+        return;
+    NNUEDelta &d = info.acc_delta[next_ply];
+    d.us = (int8_t)pos.side_to_move;
+    d.from = (int8_t)get_from(m);
+    d.to = (int8_t)get_to(m);
+    d.flag = (int8_t)get_flag(m);
+    d.piece = (int8_t)find_piece_at(pos, pos.side_to_move, d.from);
+    d.cap_piece = -1;
+}
+
+static inline void finalize_nnue_delta(const Position &pos, const UndoInfo &undo, int next_ply, SearchInfo &info) {
+    if (!get_use_nnue() || next_ply >= MAX_PLY + 4)
+        return;
+    NNUEDelta &d = info.acc_delta[next_ply];
+    d.cap_piece = (int8_t)undo.captured_piece;
+    d.wk = (int8_t)lsb(pos.pieces[WHITE][KING]);
+    d.bk = (int8_t)lsb(pos.pieces[BLACK][KING]);
+    info.acc_valid[next_ply] = false;
+}
+
 // ===== Quiescence Search =====
 
 static int quiescence(Position &pos, int alpha, int beta, SearchInfo &info, int ply) {
     check_time(info);
     if (info.stopped) return 0;
-    if (ply >= MAX_PLY - 1) return evaluate(pos);
+    if (ply >= MAX_PLY - 1) return search_eval(pos, info, ply);
     if (pos.halfmove_clock >= 100) return 0;
 
     info.nodes++;
@@ -187,9 +294,9 @@ static int quiescence(Position &pos, int alpha, int beta, SearchInfo &info, int 
     int king_sq = lsb(pos.pieces[pos.side_to_move][KING]);
     bool in_check = is_square_attacked(king_sq, pos.side_to_move ^ 1, pos);
 
-    int stand_pat = evaluate(pos);
-
+    int stand_pat = 0;
     if (!in_check) {
+        stand_pat = search_eval(pos, info, ply);
         if (stand_pat >= beta) return beta;
         if (stand_pat > alpha) alpha = stand_pat;
     }
@@ -227,9 +334,11 @@ static int quiescence(Position &pos, int alpha, int beta, SearchInfo &info, int 
         if (!in_check && see(pos, ml[i]) < 0)
             continue;
 
+        prepare_nnue_delta(pos, ml[i], ply + 1, info);
         UndoInfo undo;
         if (!make_move(pos, ml[i], undo))
             continue;
+        finalize_nnue_delta(pos, undo, ply + 1, info);
 
         legal_moves++;
         int score = -quiescence(pos, -beta, -alpha, info, ply + 1);
@@ -264,7 +373,7 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
 
     check_time(info);
     if (info.stopped) return 0;
-    if (ply >= MAX_PLY - 1) return evaluate(pos);
+    if (ply >= MAX_PLY - 1) return search_eval(pos, info, ply);
 
     // Repetition check
     if (ply > 0 && is_repetition(info, pos.hash))
@@ -288,12 +397,14 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
         if (alpha >= beta) return alpha;
     }
 
+    bool is_pv = (beta - alpha > 1);
+
     // TT probe
     Move hash_move = 0;
     TTEntry *entry = tt_probe(pos.hash);
-    if (entry && entry->hash == pos.hash) {
+    if (entry) {
         hash_move = entry->best_move;
-        if (entry->depth >= depth && ply > 0) {
+        if (!is_pv && entry->depth >= depth && ply > 0) {
             int tt_score = entry->score;
             if (tt_score > MATE_SCORE - MAX_PLY) tt_score -= ply;
             else if (tt_score < -MATE_SCORE + MAX_PLY) tt_score += ply;
@@ -310,14 +421,38 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
 
     info.nodes++;
 
-    int static_eval = in_check ? -INF_SCORE : evaluate(pos);
+    // Internal Iterative Reduction (IIR)
+    if (hash_move == 0 && depth >= 4)
+        depth--;
+
+    int static_eval = in_check ? -INF_SCORE : search_eval(pos, info, ply);
+    info.eval_stack[ply] = static_eval;
+    bool improving = !in_check && ply >= 2 &&
+                     info.eval_stack[ply - 2] != -INF_SCORE &&
+                     static_eval > info.eval_stack[ply - 2];
+
+    // Reverse Futility Pruning (safe shallow depth <= 3 prevents pruning tactical mate nets)
+    if (!is_pv && !in_check && depth <= 3 && ply > 0 &&
+        std::abs(beta) < MATE_SCORE - MAX_PLY) {
+        int rfp_margin = std::max(0, 160 * depth - (improving ? 40 : 0));
+        if (static_eval - rfp_margin >= beta)
+            return beta;
+    }
+
+    // Razoring
+    if (!is_pv && !in_check && depth <= 2 && ply > 0 &&
+        static_eval + 280 * depth <= alpha) {
+        int qscore = quiescence(pos, alpha, beta, info, ply);
+        if (qscore <= alpha)
+            return qscore;
+    }
 
     // Null move pruning
-    if (do_null && !in_check && depth >= 3 && ply > 0 &&
+    if (do_null && !is_pv && !in_check && depth >= 3 && ply > 0 &&
         has_non_pawn_material(pos, pos.side_to_move) &&
         static_eval >= beta) {
 
-        int R = 3 + depth / 6;
+        int R = 3 + depth / 5 + std::min(2, (static_eval - beta) / 250);
 
         // Make null move
         UndoInfo null_undo;
@@ -333,6 +468,11 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
         if (pos.en_passant_square != -1) {
             pos.hash ^= ep_keys[pos.en_passant_square % 8];
             pos.en_passant_square = -1;
+        }
+
+        if (ply + 1 < MAX_PLY + 4) {
+            info.acc_delta[ply + 1].piece = -1;
+            info.acc_valid[ply + 1] = false;
         }
 
         int score = -negamax(pos, -beta, -beta + 1, depth - 1 - R, ply + 1, info, false);
@@ -351,13 +491,16 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
     // Generate and sort moves
     MoveList ml;
     generate_moves(pos, ml);
-    sort_moves(ml, pos, info, ply, hash_move);
+    int move_scores[256];
+    sort_moves(ml, pos, info, ply, hash_move, move_scores);
 
     int legal_moves = 0;
     int best_score = -INF_SCORE;
     Move best_move = 0;
     TTFlag flag = TT_ALPHA;
     int side = pos.side_to_move;
+    Move quiets_tried[256];
+    int quiet_count = 0;
 
     for (int i = 0; i < ml.size(); i++) {
         if (info.stopped) return 0;
@@ -366,15 +509,42 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
         int mflag = get_flag(m);
         bool is_quiet_move = !(mflag & 4) && mflag < 8;
 
+        // Pruning at shallow depths for non-PV nodes
+        if (!is_pv && !in_check && best_score > -MATE_SCORE + MAX_PLY && m != hash_move) {
+            if (is_quiet_move) {
+                bool is_killer = (ply < MAX_PLY && (m == info.killers[ply][0] || m == info.killers[ply][1]));
+                if (!is_killer) {
+                    // Late Move Pruning (LMP)
+                    int lmp_limit = 6 + depth * depth * (improving ? 2 : 1);
+                    if (depth <= 4 && legal_moves >= lmp_limit)
+                        continue;
+
+                    // Futility Pruning
+                    if (depth <= 4 && static_eval + 170 * depth + 120 <= alpha)
+                        continue;
+                }
+            } else if ((mflag & 4) && depth <= 5 && move_scores[i] < 0) {
+                // SEE Pruning for losing captures
+                if (see(pos, m) < -90 * depth)
+                    continue;
+            }
+        }
+
         // Save previous move for counter move heuristic
         Move saved_prev = info.prev_move;
         info.prev_move = m;
 
+        prepare_nnue_delta(pos, m, ply + 1, info);
         UndoInfo undo;
-        if (!make_move(pos, m, undo))
+        if (!make_move(pos, m, undo)) {
+            info.prev_move = saved_prev;
             continue;
+        }
+        finalize_nnue_delta(pos, undo, ply + 1, info);
 
         legal_moves++;
+        if (is_quiet_move && quiet_count < 256)
+            quiets_tried[quiet_count++] = m;
 
         // Push hash to repetition history
         if (info.rep_count < 4096)
@@ -388,17 +558,13 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
             // Late Move Reduction (LMR)
             int reduction = 0;
             if (!in_check && legal_moves >= 4 && depth >= 3 && is_quiet_move) {
-                // Base reduction
-                reduction = 1;
-                if (legal_moves >= 8) reduction = 2;
-                if (legal_moves >= 16) reduction = 3;
-
-                // Reduce less for killer/counter moves
+                reduction = LMR_TABLE[std::min(depth, 63)][std::min(legal_moves, 63)];
+                if (is_pv) reduction--;
+                if (!improving) reduction++;
                 if (ply < MAX_PLY && (m == info.killers[ply][0] || m == info.killers[ply][1]))
-                    reduction = std::max(0, reduction - 1);
-
-                // Don't reduce into qsearch
-                reduction = std::min(reduction, depth - 2);
+                    reduction--;
+                reduction -= info.history[side][get_from(m)][get_to(m)] / 8192;
+                reduction = std::clamp(reduction, 0, std::max(0, depth - 2));
             }
 
             // PVS: search with null window first
@@ -442,11 +608,12 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
                             info.killers[ply][1] = info.killers[ply][0];
                             info.killers[ply][0] = m;
                         }
-                        // History heuristic with depth-based bonus
-                        info.history[side][get_from(m)][get_to(m)] += depth * depth;
-                        // Clamp to prevent overflow
-                        if (info.history[side][get_from(m)][get_to(m)] > 1000000)
-                            info.history[side][get_from(m)][get_to(m)] = 1000000;
+                        int bonus = depth * depth * 32;
+                        update_history(info.history[side][get_from(m)][get_to(m)], bonus);
+                        for (int q = 0; q < quiet_count - 1; q++) {
+                            Move qm = quiets_tried[q];
+                            update_history(info.history[side][get_from(qm)][get_to(qm)], -bonus);
+                        }
 
                         // Counter move
                         if (saved_prev != 0) {
@@ -473,12 +640,17 @@ static int negamax(Position &pos, int alpha, int beta, int depth, int ply, Searc
 // ===== Root search =====
 
 void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
+    init_lmr_table();
     info.clear();
     info.start_time_ms = get_time_ms();
     info.stopped = false;
 
-    if (get_use_nnue())
-        refresh_accumulator(pos);
+    bool saved_nnue_acc_valid = pos.nnue_acc_valid;
+    pos.nnue_acc_valid = false;
+    if (get_use_nnue() && is_nnue_loaded()) {
+        refresh_accumulator(pos, info.acc_stack[0]);
+        info.acc_valid[0] = true;
+    }
 
     // Find all legal moves at the root
     MoveList root_moves;
@@ -495,6 +667,8 @@ void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
     if (legal_root_moves.empty()) {
         info.best_move = 0;
         info.score = 0;
+        if (saved_nnue_acc_valid && get_use_nnue())
+            refresh_accumulator(pos);
         if (search_id == current_search_id.load()) {
             std::cout << "bestmove (none)" << std::endl;
         } else {
@@ -502,6 +676,12 @@ void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
         }
         return;
     }
+
+    std::sort(legal_root_moves.begin(), legal_root_moves.end(),
+              [&](Move a, Move b) {
+                  return score_move(a, pos, info, 0, 0) >
+                         score_move(b, pos, info, 0, 0);
+              });
 
     int num_pvs = std::clamp(info.multipv, 1, (int)legal_root_moves.size());
     std::vector<Move> best_pvs(num_pvs, legal_root_moves[0]);
@@ -514,7 +694,7 @@ void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
     for (int d = 1; d <= info.depth; d++) {
         if (info.time_limit_ms > 0 && d > 1) {
             int64_t elapsed = get_time_ms() - info.start_time_ms;
-            if (elapsed >= info.time_limit_ms * 55 / 100)
+            if (elapsed >= info.time_limit_ms * 75 / 100)
                 break;
         }
 
@@ -532,68 +712,125 @@ void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
             int best_score_for_pv = -INF_SCORE;
             std::vector<Move> best_line_pv;
 
-            // Order root moves: place previous iteration's best move for this PV first
+            Move pv_hint = (d > 1 && pv < (int)best_pvs.size()) ? best_pvs[pv] : 0;
             std::vector<Move> ordered_moves = legal_root_moves;
-            if (d > 1 && pv < (int)best_pvs.size() && best_pvs[pv] != 0) {
-                auto it = std::find(ordered_moves.begin(), ordered_moves.end(), best_pvs[pv]);
-                if (it != ordered_moves.end()) {
-                    std::rotate(ordered_moves.begin(), it, it + 1);
-                }
+            std::sort(ordered_moves.begin(), ordered_moves.end(),
+                      [&](Move a, Move b) {
+                          return score_move(a, pos, info, 0, pv_hint) >
+                                 score_move(b, pos, info, 0, pv_hint);
+                      });
+
+            int delta = 25;
+            int asp_alpha = -INF_SCORE;
+            int asp_beta = INF_SCORE;
+            if (num_pvs == 1 && d >= 4 &&
+                std::abs(best_pv_scores[0]) < MATE_SCORE - MAX_PLY) {
+                asp_alpha = std::max(-INF_SCORE, best_pv_scores[0] - delta);
+                asp_beta = std::min(INF_SCORE, best_pv_scores[0] + delta);
             }
 
-            int alpha = -INF_SCORE;
-            int beta = INF_SCORE;
+            while (true) {
+                int alpha = asp_alpha;
+                int beta = asp_beta;
+                best_move_for_pv = 0;
+                best_score_for_pv = -INF_SCORE;
+                best_line_pv.clear();
+                bool failed_high = false;
+                Move failed_high_move = 0;
+                int searched_moves = 0;
 
-            for (Move m : ordered_moves) {
-                if (info.stopped || search_id != current_search_id.load()) {
-                    iteration_aborted = true;
-                    break;
-                }
-
-                // Exclude moves chosen by earlier PVs at this depth
-                bool excluded = false;
-                for (int p = 0; p < pv; p++) {
-                    if (current_d_pvs[p] == m) {
-                        excluded = true;
+                for (Move m : ordered_moves) {
+                    if (info.stopped || search_id != current_search_id.load()) {
+                        iteration_aborted = true;
                         break;
                     }
-                }
-                if (excluded) continue;
 
-                UndoInfo undo;
-                if (!make_move(pos, m, undo))
+                    // Exclude moves chosen by earlier PVs at this depth
+                    bool excluded = false;
+                    for (int p = 0; p < pv; p++) {
+                        if (current_d_pvs[p] == m) {
+                            excluded = true;
+                            break;
+                        }
+                    }
+                    if (excluded) continue;
+
+                    prepare_nnue_delta(pos, m, 1, info);
+                    UndoInfo undo;
+                    if (!make_move(pos, m, undo))
+                        continue;
+                    finalize_nnue_delta(pos, undo, 1, info);
+
+                    if (info.rep_count < 4096)
+                        info.rep_history[info.rep_count++] = undo.hash;
+
+                    int score;
+                    if (searched_moves == 0 || num_pvs > 1) {
+                        score = -negamax(pos, -beta, -alpha, d - 1, 1, info, true);
+                    } else {
+                        score = -negamax(pos, -alpha - 1, -alpha, d - 1, 1, info, true);
+                        if (!info.stopped && score > alpha && score < beta) {
+                            score = -negamax(pos, -beta, -alpha, d - 1, 1, info, true);
+                        }
+                    }
+                    searched_moves++;
+
+                    if (info.rep_count > 0)
+                        info.rep_count--;
+
+                    unmake_move(pos, m, undo);
+
+                    if (info.stopped || search_id != current_search_id.load()) {
+                        iteration_aborted = true;
+                        break;
+                    }
+
+                    if (score > best_score_for_pv) {
+                        best_score_for_pv = score;
+                        best_move_for_pv = m;
+
+                        best_line_pv.clear();
+                        best_line_pv.push_back(m);
+                        for (int j = 1; j < info.pv_length[1]; j++) {
+                            best_line_pv.push_back(info.pv[1][j]);
+                        }
+
+                        if (score > alpha) {
+                            if (num_pvs == 1 && score >= beta && asp_beta < INF_SCORE) {
+                                failed_high = true;
+                                failed_high_move = m;
+                                break;
+                            }
+                            alpha = score;
+                        }
+                    }
+                }
+
+                if (iteration_aborted) break;
+                if (failed_high) {
+                    auto it = std::find(ordered_moves.begin(), ordered_moves.end(),
+                                        failed_high_move);
+                    if (it != ordered_moves.end())
+                        std::rotate(ordered_moves.begin(), it, it + 1);
+                    int widen = (delta >= 400) ? INF_SCORE : delta;
+                    asp_beta = (widen >= INF_SCORE)
+                                   ? INF_SCORE
+                                   : std::min(INF_SCORE,
+                                              std::max(asp_beta, best_score_for_pv) + widen);
+                    delta *= 2;
                     continue;
-
-                if (info.rep_count < 4096)
-                    info.rep_history[info.rep_count++] = undo.hash;
-
-                // Full window search
-                int score = -negamax(pos, -beta, -alpha, d - 1, 1, info, true);
-
-                if (info.rep_count > 0)
-                    info.rep_count--;
-
-                unmake_move(pos, m, undo);
-
-                if (info.stopped || search_id != current_search_id.load()) {
-                    iteration_aborted = true;
-                    break;
                 }
-
-                if (score > best_score_for_pv) {
-                    best_score_for_pv = score;
-                    best_move_for_pv = m;
-
-                    best_line_pv.clear();
-                    best_line_pv.push_back(m);
-                    for (int j = 1; j < info.pv_length[1]; j++) {
-                        best_line_pv.push_back(info.pv[1][j]);
-                    }
-
-                    if (score > alpha) {
-                        alpha = score;
-                    }
+                if (num_pvs > 1 || d < 4) break;
+                if (best_score_for_pv <= asp_alpha && asp_alpha > -INF_SCORE) {
+                    int widen = (delta >= 400) ? INF_SCORE : delta;
+                    asp_alpha = (widen >= INF_SCORE)
+                                    ? -INF_SCORE
+                                    : std::max(-INF_SCORE,
+                                               std::min(asp_alpha, best_score_for_pv) - widen);
+                    delta *= 2;
+                    continue;
                 }
+                break;
             }
 
             if (iteration_aborted) break;
@@ -643,6 +880,9 @@ void search_position(Position &pos, SearchInfo &info, uint64_t search_id) {
         info.best_move = best_pvs[0];
         info.score = best_pv_scores[0];
     }
+
+    if (saved_nnue_acc_valid && get_use_nnue())
+        refresh_accumulator(pos);
 
     if (search_id == current_search_id.load()) {
         std::cout << "bestmove " << move_to_uci(info.best_move) << std::endl;
