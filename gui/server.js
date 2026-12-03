@@ -1447,6 +1447,11 @@ const server = http.createServer(async (req, res) => {
                 defaultOptions.useNNUE = !!parsed.useNNUE;
                 sendUciCommand(`setoption name UseNNUE value ${defaultOptions.useNNUE}`);
             }
+            if (parsed.multiPV !== undefined) {
+                const mpv = Math.max(1, Math.min(5, parseInt(parsed.multiPV, 10) || 1));
+                defaultOptions.multiPV = mpv;
+                sendUciCommand(`setoption name MultiPV value ${mpv}`);
+            }
 
             broadcastSSE({ type: 'settings', playSettings, defaultOptions });
             res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1455,7 +1460,7 @@ const server = http.createServer(async (req, res) => {
             const atLiveTail = viewPly === null || viewPly === gameMoves.length;
             if (atLiveTail && playSettings.playAgainstEngine && gameState.side !== playSettings.playerColor && !gameState.mate && !gameState.stalemate) {
                 triggerEngineThink();
-            } else if (parsed.useNNUE !== undefined && !gameState.mate && !gameState.stalemate) {
+            } else if ((parsed.useNNUE !== undefined || parsed.multiPV !== undefined) && !gameState.mate && !gameState.stalemate) {
                 setTimeout(() => triggerLiveAnalysis(), 50);
             }
         } catch (e) {
