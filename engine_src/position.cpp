@@ -30,7 +30,7 @@ static inline void add_piece(Position &pos, int color, int piece, int sq) {
     pos.eg_score[color] += get_eg_value(color, piece, sq);
     pos.game_phase += get_phase_weight(piece);
     if (pos.nnue_acc_valid && get_use_nnue())
-        nnue_add_feature(pos.nnue_acc, color, piece, sq);
+        nnue_add_feature(pos, pos.nnue_acc, color, piece, sq);
 }
 
 static inline void remove_piece(Position &pos, int color, int piece, int sq) {
@@ -42,7 +42,7 @@ static inline void remove_piece(Position &pos, int color, int piece, int sq) {
     pos.eg_score[color] -= get_eg_value(color, piece, sq);
     pos.game_phase -= get_phase_weight(piece);
     if (pos.nnue_acc_valid && get_use_nnue())
-        nnue_sub_feature(pos.nnue_acc, color, piece, sq);
+        nnue_sub_feature(pos, pos.nnue_acc, color, piece, sq);
 }
 
 static inline void move_piece(Position &pos, int color, int piece, int from, int to) {
@@ -54,7 +54,7 @@ static inline void move_piece(Position &pos, int color, int piece, int from, int
     pos.mg_score[color] += get_mg_value(color, piece, to) - get_mg_value(color, piece, from);
     pos.eg_score[color] += get_eg_value(color, piece, to) - get_eg_value(color, piece, from);
     if (pos.nnue_acc_valid && get_use_nnue())
-        nnue_move_feature(pos.nnue_acc, color, piece, from, to);
+        nnue_move_feature(pos, pos.nnue_acc, color, piece, from, to);
 }
 
 // ---------- Init / FEN ----------
@@ -78,12 +78,7 @@ void load_fen(Position &pos, const char *fen) {
     pos.game_phase = 0;
     pos.hash = 0;
 
-    if (is_nnue_loaded() && get_use_nnue()) {
-        nnue_reset_accumulator(pos.nnue_acc);
-        pos.nnue_acc_valid = true;
-    } else {
-        pos.nnue_acc_valid = false;
-    }
+    pos.nnue_acc_valid = false;
 
     std::istringstream ss(fen);
     std::string piece_placement, active_color, castling, ep_square;
@@ -142,6 +137,9 @@ void load_fen(Position &pos, const char *fen) {
     if (pos.game_phase > 24) pos.game_phase = 24;
 
     pos.hash = compute_hash(pos);
+    if (is_nnue_loaded() && get_use_nnue()) {
+        refresh_accumulator(pos);
+    }
 }
 
 void print_board(Position &pos) {
