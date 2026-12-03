@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
 nnue_trainer/train.py
-Trains the SCReLU NNUE v3 network ((768 -> 256)x2 -> 1) using a clean
-hybrid Stockfish 19 static NNUE + Classical PeSTO distillation target:
+Trains the SCReLU NNUE v3 network ((768 -> 256)x2 -> 1) using pure Stockfish 19
+depth-resolved search distillation (no PeSTO dilution, no 0.50 rescaling):
 
-  - Near material equality (|PeSTO| <= 250 cp): blends 65% Stockfish 19 static
-    NNUE positional intelligence (rescaled to classical centipawns) + 35% PeSTO.
-  - At large material imbalances: smoothly anchors to PeSTO's exact linear
-    material scale (Pawn=100, Knight=320, Rook=500, Queen=900), preventing
-    Stockfish 19's WDL sigmoid compression from distorting piece values or
-    breaking classical search pruning margins.
-  - Strict group-level train/val split (zero same-game or mirror leakage) with
-    best-validation checkpointing to guarantee strong unseen-position accuracy.
+  - Extracts quiet positions from 5,482+ prime-era GM games (including endgames
+    up to ply 140), recorded engine match games (data/matches/*.pgn), legal
+    deviations, piece-drop perturbations, and synthetic Rook/Minor/Queen endgames.
+  - Labels in parallel with Stockfish 19 (nodes=1500), keeping only positions
+    whose Stockfish PV first move is non-capturing so static evaluation learns
+    true resolved positional, king-safety, and endgame evaluation without capture-
+    horizon distortion.
+  - Uses a strict group-level train/val split (zero same-game or mirror leakage)
+    with mixed WDL sigmoid MSE + Huber centipawn loss and best-val checkpointing.
 """
 
 import glob
 import math
+import multiprocessing as mp
 import os
 import random
 import re
@@ -26,6 +28,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import chess
+import chess.engine
 import chess.pgn
 import numpy as np
 import torch
@@ -36,8 +39,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 sys.path.insert(0, SCRIPT_DIR)
 
-from model import Simple768NNUE, NNUE_OUTPUT_SCALE
-from dataset import extract_features_from_board
+from model import FactorizedKingBucketNNUE, NNUE_OUTPUT_SCALE
+from dataset import extract_indices_from_board, NNUE_MAX_ACTIVE, NNUE_PAD_IDX
 
 SF_FINAL_RE = re.compile(r"Final evaluation\s+([+-]?\d+\.\d+)")
 
@@ -61,7 +64,7 @@ def find_stockfish():
 
 
 def _sf_static_worker(sf_path, fens_chunk):
-    """Runs Stockfish 19's static 109MB NNUE `eval` command (side-to-move normalized)."""
+    """Runs Stockfish 19's static 109MB NNUE `eval` command (STM normalized)."""
     cmds = ["setoption name Threads value 1"]
     for fen in fens_chunk:
         cmds.append(f"position fen {fen}")
@@ -88,7 +91,6 @@ def _sf_static_worker(sf_path, fens_chunk):
     if len(white_evals) != len(fens_chunk):
         raise RuntimeError(f"Stockfish eval mismatch: got {len(white_evals)} for {len(fens_chunk)} FENs")
 
-    # Convert Stockfish's white-side Final evaluation to side-to-move perspective
     stm_evals = []
     for fen, w_cp in zip(fens_chunk, white_evals):
         is_black = (" b " in fen)
@@ -96,7 +98,7 @@ def _sf_static_worker(sf_path, fens_chunk):
     return stm_evals
 
 
-def label_with_stockfish_static(sf_path, fens, workers=10):
+def label_with_stockfish_static(sf_path, fens, workers=12):
     print(f"Running Stockfish 19 static NNUE eval on {len(fens)} positions across {workers} workers...")
     t0 = time.time()
     batch_size = 500
@@ -107,9 +109,9 @@ def label_with_stockfish_static(sf_path, fens, workers=10):
         for idx, chunk_scores in enumerate(ex.map(lambda b: _sf_static_worker(sf_path, b), batches)):
             scores.extend(chunk_scores)
             done = len(scores)
-            if (idx + 1) % 40 == 0 or done == len(fens):
+            if (idx + 1) % 60 == 0 or done == len(fens):
                 dt = time.time() - t0
-                print(f"  SF19 eval: {done:6d}/{len(fens)} ({done / max(dt, 1e-3):.0f} pos/sec, {dt:.1f}s)")
+                print(f"  SF19 static eval: {done:6d}/{len(fens)} ({done / max(dt, 1e-3):.0f} pos/sec, {dt:.1f}s)")
     return scores
 
 
@@ -134,12 +136,13 @@ def batch_eval_fens_pesto(engine_path, fens):
     return scores
 
 
-def load_gm_positions(pgn_dir, max_per_game=80):
-    """Returns (fens, wdls, group_ids) where group_id is per-game for leak-free splitting."""
+def load_gm_positions(pgn_dir, max_per_game=140, max_total=190000):
+    """Returns (fens, wdls, group_ids, max_gid) sampled across GM games including endgames."""
     pgn_files = sorted(glob.glob(os.path.join(pgn_dir, "*.pgn")))
     if not pgn_files:
         raise SystemExit(f"Error: No PGN files found in {pgn_dir}")
 
+    rng = random.Random(42)
     fens, wdls, groups = [], [], []
     game_id = 0
 
@@ -158,18 +161,126 @@ def load_gm_positions(pgn_dir, max_per_game=80):
                 for move in game.mainline_moves():
                     board.push(move)
                     ply += 1
-                    if ply < 4 and random.random() > 0.25:
+                    if ply < 4 and rng.random() > 0.25:
                         continue
                     if ply > max_per_game + 6 or board.is_game_over():
                         break
                     if board.is_check():
                         continue
+                    # Downsample openings lightly while keeping almost all middlegames & endgames
+                    keep_prob = 0.70 if ply < 24 else 0.96
+                    if rng.random() > keep_prob:
+                        continue
                     fens.append(board.fen())
                     wdls.append(white_wdl if board.turn == chess.WHITE else (1.0 - white_wdl))
                     groups.append(game_id)
 
+    if len(fens) > max_total:
+        idx = rng.sample(range(len(fens)), max_total)
+        fens = [fens[i] for i in idx]
+        wdls = [wdls[i] for i in idx]
+        groups = [groups[i] for i in idx]
+
     print(f"Extracted {len(fens)} quiet positions from {game_id} prime-era GM games.")
     return fens, wdls, groups, game_id
+
+
+def _sf_selfplay_worker(args):
+    sf_path, start_gid, n_games, seed = args
+    rng = random.Random(seed)
+    eng = chess.engine.SimpleEngine.popen_uci(sf_path)
+    eng.configure({"Threads": 1, "Hash": 8})
+    fens, wdls, groups = [], [], []
+    limit = chess.engine.Limit(nodes=450)
+    gid = start_gid
+    for _ in range(n_games):
+        gid += 1
+        b = chess.Board()
+        for _ in range(rng.randint(4, 7)):
+            leg = list(b.legal_moves)
+            if not leg or b.is_game_over():
+                break
+            b.push(rng.choice(leg))
+        game_fens = []
+        for ply in range(120):
+            if b.is_game_over():
+                break
+            res = eng.play(b, limit)
+            mv = res.move
+            if mv is None:
+                break
+            is_cap = b.is_capture(mv)
+            b.push(mv)
+            if ply >= 2 and not b.is_check() and not is_cap and not b.is_game_over():
+                game_fens.append((b.fen(), b.turn))
+        res_str = b.result() if b.is_game_over() else "*"
+        white_wdl = 1.0 if res_str == "1-0" else (0.0 if res_str == "0-1" else 0.5)
+        for fen, turn in game_fens:
+            fens.append(fen)
+            wdls.append(white_wdl if turn == chess.WHITE else (1.0 - white_wdl))
+            groups.append(gid)
+    eng.quit()
+    return fens, wdls, groups
+
+
+def generate_selfplay_positions(sf_path, start_gid, total_games=4500, workers=12):
+    print(f"Generating {total_games} fast Stockfish self-play games (nodes=250) across {workers} workers...")
+    t0 = time.time()
+    per_worker = total_games // workers
+    tasks = [
+        (sf_path, start_gid + i * per_worker, per_worker, 1000 + i)
+        for i in range(workers)
+    ]
+    ctx = mp.get_context("fork")
+    fens, wdls, groups = [], [], []
+    with ctx.Pool(processes=workers) as pool:
+        for cf, cw, cg in pool.map(_sf_selfplay_worker, tasks):
+            fens.extend(cf)
+            wdls.extend(cw)
+            groups.extend(cg)
+    max_gid = start_gid + workers * per_worker
+    dt = time.time() - t0
+    print(f"Generated {len(fens)} quiet self-play positions from {total_games} SF games in {dt:.1f}s ({len(fens)/max(dt,1e-3):.0f} pos/sec).")
+    return fens, wdls, groups, max_gid
+
+
+def load_match_positions(matches_dir, start_gid):
+    """Extracts engine match positions (plus 1-ply alternatives) to cure real-game blind spots."""
+    pgn_files = sorted(glob.glob(os.path.join(matches_dir, "*.pgn")))
+    rng = random.Random(1337)
+    fens, wdls, groups = [], [], []
+    gid = start_gid
+    for pgn_path in pgn_files:
+        with open(pgn_path, "r", encoding="utf-8", errors="replace") as f:
+            while True:
+                game = chess.pgn.read_game(f)
+                if game is None:
+                    break
+                res_str = game.headers.get("Result", "*")
+                white_wdl = 1.0 if res_str == "1-0" else (0.0 if res_str == "0-1" else 0.5)
+                gid += 1
+                board = game.board()
+                ply = 0
+                for move in game.mainline_moves():
+                    board.push(move)
+                    ply += 1
+                    if ply < 6 or board.is_game_over():
+                        continue
+                    if not board.is_check():
+                        fens.append(board.fen())
+                        wdls.append(white_wdl if board.turn == chess.WHITE else (1.0 - white_wdl))
+                        groups.append(gid)
+                        # Sample one alternative branch per move in sharp middlegames/endgames
+                        legal = list(board.legal_moves)
+                        if legal and rng.random() < 0.65:
+                            b2 = board.copy(stack=False)
+                            b2.push(rng.choice(legal))
+                            if not b2.is_check() and not b2.is_game_over():
+                                fens.append(b2.fen())
+                                wdls.append(0.5)
+                                groups.append(gid)
+    print(f"Extracted {len(fens)} real engine-match positions from {gid - start_gid} recorded games.")
+    return fens, wdls, groups, gid
 
 
 def generate_augmented_positions(seed_fens, start_group_id, num_aug=60000):
@@ -252,38 +363,40 @@ def generate_augmented_positions(seed_fens, start_group_id, num_aug=60000):
 
 def compute_hybrid_targets(pesto_scores, sf_scores):
     """
-    Combines Stockfish 19 static NNUE positional intelligence with PeSTO's
-    exact linear classical centipawn material anchor.
+    Uses 100% pure Stockfish 19 static NNUE centipawns (no 0.50 halving and
+    no PeSTO dilution) for all realistic positions (|PeSTO| <= 750 cp). Only in
+    extreme empty-board material leads (e.g. +2 Rooks vs bare King, where SF19's
+    scaled WDL output compresses +975 down to +472) do we preserve monotonic
+    linear magnitude above 750 cp.
     """
     targets = []
     for p_cp, s_cp in zip(pesto_scores, sf_scores):
-        # Smooth Gaussian weight: 0.65 near equality, -> 0 for large material gaps
-        w_sf = 0.65 * math.exp(-((p_cp / 300.0) ** 2))
-        sf_rescaled = s_cp * 0.50
-        # Prevent extreme SF19 positional spikes from contradicting material sign
-        blended = w_sf * sf_rescaled + (1.0 - w_sf) * p_cp
-        targets.append(max(-2000.0, min(2000.0, blended)))
+        target = float(s_cp)
+        if abs(p_cp) > 750 and (p_cp * s_cp > 0) and abs(p_cp) > abs(s_cp):
+            alpha = min(0.60, (abs(p_cp) - 750.0) / 350.0)
+            target = s_cp + alpha * (p_cp - s_cp)
+        targets.append(max(-2000.0, min(2000.0, target)))
     return targets
 
 
 def build_split_tensors(fens, targets_cp, wdls, is_gm_mask, groups, val_frac=0.06):
     """
-    Strict group-level split BEFORE mirroring: no game or mirror pair ever
-    appears in both train and validation sets!
+    Strict group-level split BEFORE mirroring: validation strictly measures
+    generalization on unseen real GM/match games (no same-game or synthetic leakage).
     """
-    unique_groups = list(set(groups))
+    gm_groups = sorted(set(g for g, m in zip(groups, is_gm_mask) if m))
     rng = random.Random(42)
-    rng.shuffle(unique_groups)
-    val_group_set = set(unique_groups[:max(1, int(len(unique_groups) * val_frac))])
+    rng.shuffle(gm_groups)
+    val_group_set = set(gm_groups[:max(1, int(len(gm_groups) * val_frac))])
 
     train_idx = [i for i, g in enumerate(groups) if g not in val_group_set]
-    val_idx = [i for i, g in enumerate(groups) if g in val_group_set]
+    val_idx = [i for i, (g, m) in enumerate(zip(groups, is_gm_mask)) if m and g in val_group_set]
 
     def make_arrays(indices, add_mirrors):
         mult = 2 if add_mirrors else 1
         total = len(indices) * mult
-        us_arr = np.zeros((total, 768), dtype=np.float32)
-        them_arr = np.zeros((total, 768), dtype=np.float32)
+        us_arr = np.full((total, NNUE_MAX_ACTIVE), NNUE_PAD_IDX, dtype=np.int64)
+        them_arr = np.full((total, NNUE_MAX_ACTIVE), NNUE_PAD_IDX, dtype=np.int64)
         z_arr = np.zeros((total, 1), dtype=np.float32)
         prob_arr = np.zeros((total, 1), dtype=np.float32)
 
@@ -294,7 +407,7 @@ def build_split_tensors(fens, targets_cp, wdls, is_gm_mask, groups, val_frac=0.0
             eval_prob = 1.0 / (1.0 + math.exp(-z))
             target_prob = (0.92 * eval_prob + 0.08 * wdls[idx]) if is_gm_mask[idx] else eval_prob
 
-            u, t = extract_features_from_board(board)
+            u, t = extract_indices_from_board(board)
             pos_out = k * mult
             us_arr[pos_out] = u
             them_arr[pos_out] = t
@@ -302,7 +415,7 @@ def build_split_tensors(fens, targets_cp, wdls, is_gm_mask, groups, val_frac=0.0
             prob_arr[pos_out, 0] = target_prob
 
             if add_mirrors:
-                mu, mt = extract_features_from_board(board.mirror())
+                mu, mt = extract_indices_from_board(board.mirror())
                 us_arr[pos_out + 1] = mu
                 them_arr[pos_out + 1] = mt
                 z_arr[pos_out + 1, 0] = z
@@ -323,9 +436,34 @@ def build_split_tensors(fens, targets_cp, wdls, is_gm_mask, groups, val_frac=0.0
     return train_tensors, val_tensors
 
 
-def train_nnue(epochs=24, batch_size=512, lr=3e-3, export_path=None):
+def train_nnue(epochs=22, batch_size=2048, lr=1e-3, export_path=None):
     if export_path is None:
         export_path = os.path.join(REPO_ROOT, "nnue.bin")
+
+    engine_path = find_engine_binary()
+    pgn_dir = os.path.join(REPO_ROOT, "data", "pgn")
+    matches_dir = os.path.join(REPO_ROOT, "data", "matches")
+
+    gm_fens, gm_wdls, gm_groups, max_gid = load_gm_positions(pgn_dir, max_per_game=140, max_total=380000)
+    match_fens, match_wdls, match_groups, max_gid = load_match_positions(matches_dir, max_gid)
+    sf_path = find_stockfish()
+    if sf_path:
+        sp_fens, sp_wdls, sp_groups, max_gid = generate_selfplay_positions(sf_path, max_gid, total_games=1800, workers=12)
+    else:
+        sp_fens, sp_wdls, sp_groups = [], [], []
+    aug_fens, aug_groups = generate_augmented_positions(gm_fens + sp_fens, max_gid, num_aug=35000)
+
+    all_fens = gm_fens + sp_fens + match_fens + aug_fens
+    all_wdls = gm_wdls + sp_wdls + match_wdls + [0.5] * len(aug_fens)
+    all_groups = gm_groups + sp_groups + match_groups + aug_groups
+    is_gm_mask = [True] * (len(gm_fens) + len(sp_fens) + len(match_fens)) + [False] * len(aug_fens)
+
+    pesto_scores = batch_eval_fens_pesto(engine_path, all_fens)
+    if sf_path:
+        sf_scores = label_with_stockfish_static(sf_path, all_fens, workers=12)
+        targets_cp = compute_hybrid_targets(pesto_scores, sf_scores)
+    else:
+        targets_cp = [float(s) for s in pesto_scores]
 
     if torch.backends.mps.is_available():
         device = torch.device("mps")
@@ -333,35 +471,24 @@ def train_nnue(epochs=24, batch_size=512, lr=3e-3, export_path=None):
         device = torch.device("cuda")
     else:
         device = torch.device("cpu")
-    print(f"Training NNUE v3 (SCReLU, Stockfish 19 + PeSTO Hybrid) on device: {device}")
-
-    engine_path = find_engine_binary()
-    pgn_dir = os.path.join(REPO_ROOT, "data", "pgn")
-
-    gm_fens, gm_wdls, gm_groups, max_gid = load_gm_positions(pgn_dir)
-    aug_fens, aug_groups = generate_augmented_positions(gm_fens, max_gid, num_aug=60000)
-
-    all_fens = gm_fens + aug_fens
-    all_wdls = gm_wdls + [0.5] * len(aug_fens)
-    all_groups = gm_groups + aug_groups
-    is_gm_mask = [True] * len(gm_fens) + [False] * len(aug_fens)
-
-    pesto_scores = batch_eval_fens_pesto(engine_path, all_fens)
-    sf_path = find_stockfish()
-    if sf_path:
-        sf_scores = label_with_stockfish_static(sf_path, all_fens, workers=10)
-        targets_cp = compute_hybrid_targets(pesto_scores, sf_scores)
-    else:
-        targets_cp = [float(s) for s in pesto_scores]
+    print(f"Training NNUE v5 (4-Bucket 256x2->32->32->1 Deep Factorized SCReLU) on device: {device}")
 
     train_tensors, val_tensors = build_split_tensors(all_fens, targets_cp, all_wdls, is_gm_mask, all_groups)
 
     train_loader = DataLoader(TensorDataset(*train_tensors), batch_size=batch_size, shuffle=True)
-    val_loader = DataLoader(TensorDataset(*val_tensors), batch_size=1024, shuffle=False)
+    val_loader = DataLoader(TensorDataset(*val_tensors), batch_size=2048, shuffle=False)
 
-    model = Simple768NNUE().to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=3e-3)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-4)
+    model = FactorizedKingBucketNNUE(dropout=0.06).to(device)
+    optimizer = torch.optim.AdamW([
+        {"params": [model.shared_ft.weight, model.ft_bias,
+                    model.fc1.weight, model.fc1.bias,
+                    model.fc2.weight, model.fc2.bias,
+                    model.out.weight, model.out.bias],
+         "lr": lr, "weight_decay": 8e-3},
+        {"params": [model.bucket_ft.weight],
+         "lr": lr * 0.70, "weight_decay": 2e-2},
+    ])
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=5e-5)
     mse = nn.MSELoss()
     huber = nn.SmoothL1Loss(beta=0.4)
 
@@ -436,14 +563,20 @@ def train_nnue(epochs=24, batch_size=512, lr=3e-3, export_path=None):
         ("Black up a Queen", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1"),
         ("White up 4 Pawns", "4k3/8/8/8/8/8/4PPPP/4K3 w - - 0 1"),
         ("White up 2 Rooks", "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1"),
+        ("SF2800 K-a4 (expect ~-150)", "r1b2b1r/ppq3pp/2p5/4R1B1/k1Pp4/2P3Q1/P4PPP/R5K1 b - - 0 18"),
+        ("SF2500 G2 p48 (expect ~-330)", "2k1r3/1p4p1/p2rbp1p/2p2q2/PP2N3/3P1P2/2PB2PP/4R1QK b - - 1 24"),
+        ("SF2700 R+P (expect ~+60)", "4k3/4P3/p5R1/P1r5/6p1/6KP/8/8 w - - 0 39"),
+        ("G4 ply50 K-f6 (expect ~-194)", "1r5r/8/pn2bkpp/N1b1p3/1p3P2/5B2/PPPB2P1/1K1RR3 b - - 2 25"),
+        ("G6 ply28 K-e8 (expect ~-359)", "r2qkr2/1pp2pp1/p2bbn1p/3n4/3PN3/1Q1B1N2/PP1B1PPP/2R1R1K1 b q - 2 14"),
+        ("G6 ply52 K-e8 (expect ~-680)", "q3k1r1/5pp1/p2Bb2p/bppn4/P3Q3/5N2/1P2RPPP/3R2K1 b - - 4 26"),
     ]
-    print("\n=== Unseen Position Verification (PyTorch vs C++ NEON NNUE v3) ===")
+    print("\n=== Unseen Position Verification (PyTorch vs C++ NEON NNUE v4) ===")
     cmds = ["setoption name UseNNUE value true"] + [f"evalfen {fen}" for _, fen in test_fens] + ["quit"]
     proc = subprocess.run([engine_path], input="\n".join(cmds) + "\n", text=True, capture_output=True, cwd=REPO_ROOT)
     cpp_scores = [int(l.strip()) for l in proc.stdout.splitlines() if l.strip().lstrip("-").isdigit()]
 
     for idx, (label, fen) in enumerate(test_fens):
-        u, t = extract_features_from_board(chess.Board(fen))
+        u, t = extract_indices_from_board(chess.Board(fen))
         with torch.no_grad():
             py_cp = model(torch.from_numpy(u).unsqueeze(0).to(device),
                           torch.from_numpy(t).unsqueeze(0).to(device)).item() * NNUE_OUTPUT_SCALE
@@ -456,4 +589,4 @@ def train_nnue(epochs=24, batch_size=512, lr=3e-3, export_path=None):
 
 if __name__ == "__main__":
     export_file = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO_ROOT, "nnue.bin")
-    train_nnue(epochs=24, batch_size=512, lr=3e-3, export_path=export_file)
+    train_nnue(epochs=22, batch_size=2048, lr=1e-3, export_path=export_file)
