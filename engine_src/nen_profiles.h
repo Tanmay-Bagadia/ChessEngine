@@ -8,19 +8,19 @@
 // Provenance & Calibration Metadata:
 // Mapping Formula: norm = (feat - min) / (max - min); trait = round(25 + 70 * norm)
 // Prime-Era Datasets Analyzed (GM-perspective middlegame/endgame plies > 10):
-//   - Tal        (1957-1961, Aggression ): 150 games,  5329 GM plies
-//   - Petrosian  (1962-1969, Defense    ): 150 games,  4502 GM plies
-//   - Karpov     (1974-1985, Structure  ): 150 games,  4998 GM plies
-//   - Morphy     (1857-1859, Activity   ): 150 games,  4479 GM plies
-//   - Kasparov   (1985-2000, Calculation): 150 games,  4914 GM plies
-//   - Carlsen    (2013-2021, Creativity ): 150 games,  6556 GM plies
+//   - Tal        (1957-1961, Aggression ): 312 games, 10950 GM plies
+//   - Petrosian  (1962-1969, Defense    ): 426 games, 13365 GM plies
+//   - Karpov     (1974-1985, Structure  ): 678 games, 22878 GM plies
+//   - Morphy     (1857-1859, Activity   ): 159 games,  4781 GM plies
+//   - Kasparov   (1985-2000, Calculation): 1333 games, 45529 GM plies
+//   - Carlsen    (2013-2021, Creativity ): 2574 games, 107702 GM plies
 // Measured Feature Bounds:
-//   - material    : min=0.2530, max=0.3873
-//   - attack      : min=0.5410, max=1.3443
-//   - pawn        : min=0.7616, max=0.8466
-//   - imbalance   : min=0.3163, max=0.5271
-//   - defense     : min=1.5517, max=2.1729
-//   - mobility    : min=7.9009, max=8.6552
+//   - material    : min=0.2584, max=0.3872
+//   - attack      : min=0.5526, max=1.3539
+//   - pawn        : min=0.7606, max=0.8365
+//   - imbalance   : min=0.3357, max=0.5120
+//   - defense     : min=1.5661, max=2.1564
+//   - mobility    : min=8.0135, max=8.6671
 // ============================================================================
 
 struct NenProfile {
@@ -36,9 +36,9 @@ using StyleProfile = NenProfile;
 
 // Calibrated Prime-Era Grandmaster Profiles (Derived from Data)
 inline const NenProfile BALANCED_PROFILE   = {50, 50, 50, 50, 50, 50};
-inline const NenProfile TAL_PROFILE = {61, 56, 43, 79, 62, 80};
-inline const NenProfile PETROSIAN_PROFILE = {31, 25, 95, 25, 95, 25};
-inline const NenProfile KARPOV_PROFILE = {25, 31, 85, 63, 93, 64};
-inline const NenProfile MORPHY_PROFILE = {95, 95, 25, 95, 25, 95};
-inline const NenProfile KASPAROV_PROFILE = {49, 48, 65, 56, 92, 69};
-inline const NenProfile CARLSEN_PROFILE = {54, 43, 27, 43, 70, 78};
+inline const NenProfile TAL_PROFILE = {56, 57, 42, 75, 56, 87};
+inline const NenProfile PETROSIAN_PROFILE = {25, 25, 95, 25, 91, 25};
+inline const NenProfile KARPOV_PROFILE = {30, 34, 85, 51, 95, 60};
+inline const NenProfile MORPHY_PROFILE = {95, 95, 25, 95, 25, 87};
+inline const NenProfile KASPAROV_PROFILE = {47, 48, 66, 65, 76, 58};
+inline const NenProfile CARLSEN_PROFILE = {52, 48, 42, 62, 69, 95};
